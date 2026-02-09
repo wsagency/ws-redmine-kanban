@@ -91,6 +91,87 @@ class KanbanBoardsController < ApplicationController
     end
   end
 
+  def issue_detail
+    @issue = @project.issues.includes(:status, :assigned_to, :tracker, :priority, :category, :fixed_version, :author).find(params[:issue_id])
+    children = @issue.children.includes(:status, :priority, :assigned_to, :tracker).to_a
+    journals = @issue.journals.includes(:user, :details).reorder(created_on: :desc).limit(10).to_a
+
+    render json: {
+      id: @issue.id,
+      subject: @issue.subject,
+      description: @issue.description.to_s,
+      status_id: @issue.status_id,
+      status_name: @issue.status.name,
+      tracker_id: @issue.tracker_id,
+      tracker_name: @issue.tracker.name,
+      priority_id: @issue.priority_id,
+      priority_name: @issue.priority.name,
+      assigned_to_id: @issue.assigned_to_id,
+      assigned_to_name: @issue.assigned_to&.name,
+      category_id: @issue.category_id,
+      category_name: @issue.category&.name,
+      fixed_version_id: @issue.fixed_version_id,
+      fixed_version_name: @issue.fixed_version&.name,
+      author_name: @issue.author&.name,
+      due_date: @issue.due_date&.iso8601,
+      estimated_hours: @issue.estimated_hours,
+      spent_hours: @issue.spent_hours,
+      done_ratio: @issue.done_ratio,
+      created_on: @issue.created_on&.iso8601,
+      updated_on: @issue.updated_on&.iso8601,
+      url: issue_path(@issue),
+      children: children.map { |c|
+        {
+          id: c.id,
+          subject: c.subject,
+          status_name: c.status.name,
+          tracker_name: c.tracker.name,
+          priority_name: c.priority.name,
+          assigned_to_name: c.assigned_to&.name,
+          done_ratio: c.done_ratio,
+          closed: c.closed?
+        }
+      },
+      journals: journals.map { |j|
+        {
+          id: j.id,
+          user_name: j.user&.name || 'Unknown',
+          notes: j.notes.to_s,
+          created_on: j.created_on&.iso8601,
+          details: j.details.map { |d|
+            {
+              property: d.property,
+              prop_key: d.prop_key,
+              old_value: d.old_value,
+              value: d.value
+            }
+          }
+        }
+      },
+      available_statuses: @issue.new_statuses_allowed_to(User.current).map { |s| { id: s.id, name: s.name } },
+      available_priorities: IssuePriority.active.map { |p| { id: p.id, name: p.name } },
+      available_assignees: @project.assignable_users.map { |u| { id: u.id, name: u.name } }
+    }
+  end
+
+  def update_issue
+    issue = @project.issues.find(params[:issue_id])
+    issue.init_journal(User.current)
+
+    issue.subject = params[:subject] if params[:subject].present?
+    issue.status_id = params[:status_id] if params[:status_id].present?
+    issue.priority_id = params[:priority_id] if params[:priority_id].present?
+    if params.key?(:assigned_to_id)
+      issue.assigned_to_id = params[:assigned_to_id].presence
+    end
+
+    if issue.save
+      render json: { success: true, message: l(:notice_kanban_issue_updated) }
+    else
+      render json: { success: false, error: issue.errors.full_messages.join(', ') }, status: :unprocessable_entity
+    end
+  end
+
   def settings
     @columns = @board.kanban_columns.includes(:issue_status)
     @available_statuses = IssueStatus.sorted
@@ -101,6 +182,7 @@ class KanbanBoardsController < ApplicationController
       settings = @board.settings || {}
       settings['swimlane_by'] = params[:board][:swimlane_by] if params[:board][:swimlane_by].present?
       settings['card_fields'] = params[:board][:card_fields] if params[:board][:card_fields].present?
+      settings['hide_subtasks'] = params[:board][:hide_subtasks] == '1'
       @board.settings = settings
     end
 
@@ -157,6 +239,7 @@ class KanbanBoardsController < ApplicationController
     if params[:only_my_issues] == '1' && User.current.logged?
       filters[:assignee_id] = User.current.id
     end
+    filters[:hide_subtasks] = params[:hide_subtasks] == '1'
     filters
   end
 
@@ -176,7 +259,16 @@ class KanbanBoardsController < ApplicationController
       due_date: issue.due_date&.iso8601,
       category_id: issue.category_id,
       fixed_version_id: issue.fixed_version_id,
-      url: issue_path(issue)
+      url: issue_path(issue),
+      parent_id: issue.parent_id,
+      is_subtask: issue.parent_id.present?,
+      children_count: issue.children.size,
+      children_done_count: issue.children.select(&:closed?).size,
+      estimated_hours: issue.estimated_hours,
+      spent_hours: issue.spent_hours,
+      done_ratio: issue.done_ratio,
+      category_name: issue.category&.name,
+      fixed_version_name: issue.fixed_version&.name
     }
   end
 

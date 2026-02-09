@@ -53,7 +53,7 @@ class KanbanBoard < ActiveRecord::Base
   # Returns issues for this board grouped by column (status_id).
   def issues_by_column(filters = {})
     scope = project.issues
-                   .includes(:status, :assigned_to, :tracker, :priority)
+                   .includes(:status, :assigned_to, :tracker, :priority, :category, :fixed_version, :children)
                    .where(status_id: kanban_columns.pluck(:issue_status_id))
 
     scope = apply_filters(scope, filters)
@@ -83,6 +83,10 @@ class KanbanBoard < ActiveRecord::Base
     (settings || {}).fetch('card_fields', %w[assignee priority tracker due_date])
   end
 
+  def hide_subtasks_default
+    (settings || {}).fetch('hide_subtasks', false)
+  end
+
   private
 
   def available_statuses
@@ -110,6 +114,7 @@ class KanbanBoard < ActiveRecord::Base
       term = sanitize_sql_like(filters[:search].downcase)
       scope = scope.where('LOWER(subject) LIKE ?', "%#{term}%")
     end
+    scope = scope.where(parent_id: nil) if filters[:hide_subtasks]
     scope
   end
 end

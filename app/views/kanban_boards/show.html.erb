@@ -3,6 +3,7 @@
   <%= javascript_include_tag 'sortable.min', plugin: :redmine_agile_kanban %>
   <%= javascript_include_tag 'kanban_board', plugin: :redmine_agile_kanban %>
   <%= javascript_include_tag 'kanban_filters', plugin: :redmine_agile_kanban %>
+  <%= javascript_include_tag 'kanban_sidebar', plugin: :redmine_agile_kanban %>
 <% end %>
 
 <div id="kanban-board-container"
@@ -47,6 +48,12 @@
 
     <div class="kanban-filter-group kanban-filter-group-right">
       <label class="kanban-toggle-label">
+        <input type="checkbox" id="kanban-filter-subtasks" name="hide_subtasks" value="1"
+               <%= 'checked' if @board.hide_subtasks_default %>>
+        <%= l(:label_kanban_hide_subtasks) %>
+      </label>
+
+      <label class="kanban-toggle-label">
         <input type="checkbox" id="kanban-filter-my-issues" name="only_my_issues" value="1"
                <%= 'checked' if params[:only_my_issues] == '1' %>>
         <%= l(:label_kanban_only_my_issues) %>
@@ -66,6 +73,9 @@
        data-move-url="<%= project_kanban_move_issue_path(@project) %>"
        data-quick-create-url="<%= project_kanban_quick_create_path(@project) %>"
        data-board-data-url="<%= project_kanban_board_data_path(@project, format: :json) %>"
+       data-issue-detail-url="<%= project_kanban_issue_detail_path(@project) %>"
+       data-update-issue-url="<%= project_kanban_update_issue_path(@project) %>"
+       data-hide-subtasks="<%= @board.hide_subtasks_default %>"
        style="grid-template-columns: repeat(<%= @columns.size %>, 1fr);">
     <% @columns.each do |column| %>
       <% issues = @issues_by_column[column.issue_status_id] || [] %>
@@ -108,6 +118,20 @@
       </a>
     </div>
   <% end %>
+</div>
+
+<%# Issue Detail Sidebar %>
+<div id="kanban-sidebar" class="kanban-sidebar" style="display: none;">
+  <div class="kanban-sidebar-overlay"></div>
+  <div class="kanban-sidebar-panel">
+    <div class="kanban-sidebar-header">
+      <h3 class="kanban-sidebar-title"></h3>
+      <button class="kanban-sidebar-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="kanban-sidebar-content">
+      <div class="kanban-sidebar-loading">Loading...</div>
+    </div>
+  </div>
 </div>
 
 <%= html_title(l(:label_kanban_board)) %>

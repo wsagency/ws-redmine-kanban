@@ -19,7 +19,7 @@ Redmine::Plugin.register :redmine_agile_kanban do
 
   project_module :kanban do
     permission :view_kanban_board, {
-      kanban_boards: [:show, :board_data]
+      kanban_boards: [:show, :board_data, :issue_detail]
     }, read: true
 
     permission :manage_kanban_board, {
@@ -27,7 +27,7 @@ Redmine::Plugin.register :redmine_agile_kanban do
     }
 
     permission :move_kanban_issues, {
-      kanban_boards: [:move_issue, :quick_create]
+      kanban_boards: [:move_issue, :quick_create, :update_issue]
     }
   end
 

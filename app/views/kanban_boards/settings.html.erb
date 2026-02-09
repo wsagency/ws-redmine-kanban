@@ -62,7 +62,12 @@
          ['assignee', l(:field_assigned_to)],
          ['priority', l(:field_priority)],
          ['tracker', l(:field_tracker)],
-         ['due_date', l(:field_due_date)]
+         ['due_date', l(:field_due_date)],
+         ['estimated_time', l(:label_kanban_estimated_time)],
+         ['spent_time', l(:label_kanban_spent_time)],
+         ['done_ratio', l(:label_kanban_done_ratio)],
+         ['category', l(:label_kanban_category)],
+         ['version', l(:label_kanban_target_version)]
        ] %>
     <% card_field_options.each do |value, label| %>
       <label class="kanban-card-field-option">
@@ -71,6 +76,16 @@
         <%= label %>
       </label>
     <% end %>
+  </fieldset>
+
+  <%# Subtask Settings %>
+  <fieldset class="kanban-settings-section">
+    <legend><%= l(:label_kanban_subtasks) %></legend>
+    <label class="kanban-card-field-option">
+      <input type="checkbox" name="board[hide_subtasks]" value="1"
+             <%= 'checked' if @board.hide_subtasks_default %>>
+      <%= l(:label_kanban_hide_subtasks) %> (default)
+    </label>
   </fieldset>
 
   <p>

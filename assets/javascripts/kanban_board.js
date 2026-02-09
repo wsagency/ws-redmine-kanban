@@ -134,7 +134,7 @@
   // -- Column count & WIP helpers ---------------------------------------------
 
   function updateColumnCount(columnCardsEl) {
-    var visibleCards = columnCardsEl.querySelectorAll('.kanban-card:not(.kanban-filtered-out)');
+    var visibleCards = columnCardsEl.querySelectorAll('.kanban-card:not(.kanban-filtered-out):not(.kanban-subtask-hidden)');
     var column = columnCardsEl.closest('.kanban-column');
     if (!column) return;
 
@@ -155,7 +155,7 @@
     var cardsContainer = columnEl.querySelector('.kanban-column-cards');
     if (!cardsContainer) return;
 
-    var count = cardsContainer.querySelectorAll('.kanban-card:not(.kanban-filtered-out)').length;
+    var count = cardsContainer.querySelectorAll('.kanban-card:not(.kanban-filtered-out):not(.kanban-subtask-hidden)').length;
     var wipLimit = parseInt(columnEl.getAttribute('data-wip-limit'), 10);
 
     columnEl.classList.remove('wip-warning', 'wip-exceeded');
@@ -462,20 +462,15 @@
   KanbanBoard.prototype.createCardElement = function (issue) {
     var pInfo = priorityInfo(issue.priority_position);
 
-    // Build meta row children
-    var metaChildren = [
-      buildEl('span', { className: 'kanban-card-tracker', textContent: issue.tracker_name || '' })
-    ];
+    // Priority border
+    var priorityBorder = buildEl('div', { className: 'kanban-card-priority-border ' + pInfo.cls });
 
-    if (issue.due_date) {
-      var dueDate = new Date(issue.due_date);
-      var today = new Date();
-      today.setHours(0, 0, 0, 0);
-      var dueClass = 'kanban-card-due';
-      if (dueDate < today) dueClass += ' due-overdue';
-      else if (dueDate.getTime() === today.getTime()) dueClass += ' due-today';
-      metaChildren.push(buildEl('span', { className: dueClass, textContent: issue.due_date }));
-    }
+    // Title row: issue ID + avatar
+    var titleChildren = [
+      buildEl('span', { className: 'kanban-card-id' }, [
+        buildEl('a', { href: issue.url, className: 'kanban-card-link', textContent: '#' + issue.id })
+      ])
+    ];
 
     if (issue.assigned_to_name) {
       var initials = issue.assigned_to_name.split(' ')
@@ -483,31 +478,74 @@
         .join('')
         .toUpperCase()
         .substring(0, 2);
-      metaChildren.push(buildEl('span', {
-        className: 'kanban-card-assignee kanban-avatar',
-        title: issue.assigned_to_name,
-        textContent: initials
-      }));
+      titleChildren.push(buildEl('div', { className: 'kanban-card-avatar' }, [
+        buildEl('span', {
+          className: 'kanban-avatar',
+          title: issue.assigned_to_name,
+          textContent: initials
+        })
+      ]));
     }
 
-    var link = buildEl('a', { href: issue.url, className: 'kanban-card-key', textContent: '#' + issue.id });
+    var titleRow = buildEl('div', { className: 'kanban-card-title-row' }, titleChildren);
+
+    // Subject
+    var subject = buildEl('div', {
+      className: 'kanban-card-subject',
+      textContent: issue.subject,
+      title: issue.subject
+    });
+
+    // Meta row
+    var metaChildren = [];
+    if (issue.tracker_name) {
+      metaChildren.push(buildEl('span', { className: 'kanban-card-tracker', textContent: issue.tracker_name }));
+    }
+
+    if (issue.due_date) {
+      var dueDate = new Date(issue.due_date);
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var dueClass = 'kanban-card-due-date';
+      if (dueDate < today) dueClass += ' due-overdue';
+      else if (dueDate.getTime() === today.getTime()) dueClass += ' due-today';
+      metaChildren.push(buildEl('span', { className: dueClass, textContent: issue.due_date }));
+    }
+
+    var metaRow = buildEl('div', { className: 'kanban-card-meta' }, metaChildren);
+
+    // Card body children
+    var bodyChildren = [titleRow, subject, metaRow];
+
+    // Subtask badge
+    if (issue.children_count && issue.children_count > 0) {
+      var badgeText = (issue.children_done_count || 0) + '/' + issue.children_count;
+      var subtaskDiv = buildEl('div', { className: 'kanban-card-subtasks' }, [
+        buildEl('span', { className: 'kanban-subtask-badge' }, [
+          buildEl('span', { className: 'kanban-subtask-icon', textContent: '\u2630' }),
+          document.createTextNode(' ' + badgeText)
+        ])
+      ]);
+      bodyChildren.push(subtaskDiv);
+    }
+
+    var body = buildEl('div', { className: 'kanban-card-body' }, bodyChildren);
+
+    var isSubtask = issue.parent_id && issue.parent_id !== '' && issue.parent_id !== null;
 
     return buildEl('div', {
-      className: 'kanban-card',
+      className: 'kanban-card' + (isSubtask ? ' kanban-subtask' : ''),
       'data-issue-id': String(issue.id),
+      'data-status-id': String(issue.status_id || ''),
       'data-assignee-id': String(issue.assigned_to_id || ''),
       'data-tracker-id': String(issue.tracker_id || ''),
       'data-priority-id': String(issue.priority_id || ''),
+      'data-priority-position': String(issue.priority_position || 3),
       'data-version-id': String(issue.fixed_version_id || ''),
-      'data-category-id': String(issue.category_id || '')
-    }, [
-      buildEl('div', { className: 'kanban-card-priority ' + pInfo.cls, textContent: pInfo.symbol }),
-      buildEl('div', { className: 'kanban-card-content' }, [
-        link,
-        buildEl('div', { className: 'kanban-card-subject', textContent: issue.subject }),
-        buildEl('div', { className: 'kanban-card-meta' }, metaChildren)
-      ])
-    ]);
+      'data-category-id': String(issue.category_id || ''),
+      'data-parent-id': String(issue.parent_id || ''),
+      'data-subject': issue.subject || ''
+    }, [priorityBorder, body]);
   };
 
   // ---------------------------------------------------------------------------

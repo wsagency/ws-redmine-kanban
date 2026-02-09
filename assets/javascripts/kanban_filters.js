@@ -284,7 +284,7 @@
       var body = sections[i].querySelector('.kanban-swimlane-body');
       var countEl = sections[i].querySelector('.kanban-swimlane-count');
       if (body && countEl) {
-        var visible = body.querySelectorAll('.kanban-card:not(.kanban-filtered-out)').length;
+        var visible = body.querySelectorAll('.kanban-card:not(.kanban-filtered-out):not(.kanban-subtask-hidden)').length;
         countEl.textContent = '(' + visible + ')';
       }
     }
