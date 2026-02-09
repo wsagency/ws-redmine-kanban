@@ -190,7 +190,7 @@ class KanbanBoardsController < ApplicationController
 
     if @board.save
       flash[:notice] = l(:notice_kanban_settings_saved)
-      redirect_to project_kanban_settings_path(@project)
+      redirect_to settings_project_kanban_path(@project)
     else
       @columns = @board.kanban_columns.includes(:issue_status)
       @available_statuses = IssueStatus.sorted
@@ -212,7 +212,7 @@ class KanbanBoardsController < ApplicationController
       redirect_to project_kanban_path(@project)
     else
       flash[:error] = @board.errors.full_messages.join(', ')
-      redirect_to project_kanban_settings_path(@project)
+      redirect_to settings_project_kanban_path(@project)
     end
   end
 

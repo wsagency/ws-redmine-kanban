@@ -4,7 +4,7 @@
 
 <h2><%= l(:label_kanban_settings) %></h2>
 
-<%= form_tag(project_kanban_update_settings_path(@project), method: :patch) do %>
+<%= form_tag(update_settings_project_kanban_path(@project), method: :patch) do %>
 
   <%# Column Management %>
   <fieldset class="kanban-settings-section">

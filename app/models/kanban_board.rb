@@ -4,7 +4,7 @@ class KanbanBoard < ActiveRecord::Base
   belongs_to :project
   has_many :kanban_columns, foreign_key: :board_id, dependent: :destroy
 
-  serialize :settings, JSON
+  serialize :settings, coder: JSON
 
   validates :name, presence: true, length: { maximum: 255 }
   validates :board_type, presence: true, inclusion: { in: %w[kanban scrum] }
