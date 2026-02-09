@@ -1,13 +1,12 @@
 <% content_for :header_tags do %>
   <%= stylesheet_link_tag 'kanban', plugin: :redmine_agile_kanban %>
+  <%= javascript_include_tag 'sortable.min', plugin: :redmine_agile_kanban %>
+  <%= javascript_include_tag 'kanban_board', plugin: :redmine_agile_kanban %>
+  <%= javascript_include_tag 'kanban_filters', plugin: :redmine_agile_kanban %>
 <% end %>
 
 <div id="kanban-board-container"
-     data-board-id="<%= @board.id %>"
-     data-project-id="<%= @project.identifier %>"
-     data-move-url="<%= project_kanban_move_issue_path(@project) %>"
-     data-quick-create-url="<%= project_kanban_quick_create_path(@project) %>"
-     data-board-data-url="<%= project_kanban_board_data_path(@project, format: :json) %>"
+     data-current-user-id="<%= User.current.id %>"
      data-authenticity-token="<%= form_authenticity_token %>">
 
   <%# Filter Bar %>
@@ -61,13 +60,20 @@
   </div>
 
   <%# Board Area %>
-  <div id="kanban-board" class="kanban-board" style="grid-template-columns: repeat(<%= @columns.size %>, 1fr);">
+  <div id="kanban-board" class="kanban-board"
+       data-board-id="<%= @board.id %>"
+       data-project-id="<%= @project.identifier %>"
+       data-move-url="<%= project_kanban_move_issue_path(@project) %>"
+       data-quick-create-url="<%= project_kanban_quick_create_path(@project) %>"
+       data-board-data-url="<%= project_kanban_board_data_path(@project, format: :json) %>"
+       style="grid-template-columns: repeat(<%= @columns.size %>, 1fr);">
     <% @columns.each do |column| %>
       <% issues = @issues_by_column[column.issue_status_id] || [] %>
       <% wip_class = kanban_wip_class(column, @project) %>
       <div class="kanban-column <%= wip_class %>"
            data-status-id="<%= column.issue_status_id %>"
-           data-column-id="<%= column.id %>">
+           data-column-id="<%= column.id %>"
+           data-wip-limit="<%= column.wip_limit %>">
 
         <div class="kanban-column-header">
           <span class="kanban-column-name"><%= column.status_name %></span>
@@ -79,7 +85,7 @@
           </span>
         </div>
 
-        <div class="kanban-column-body" data-status-id="<%= column.issue_status_id %>">
+        <div class="kanban-column-cards" data-status-id="<%= column.issue_status_id %>">
           <% issues.each do |issue| %>
             <%= render partial: 'kanban_boards/card', locals: { issue: issue, board: @board } %>
           <% end %>

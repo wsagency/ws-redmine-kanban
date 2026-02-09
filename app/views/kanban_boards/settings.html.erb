@@ -1,3 +1,7 @@
+<% content_for :header_tags do %>
+  <%= stylesheet_link_tag 'kanban', plugin: :redmine_agile_kanban %>
+<% end %>
+
 <h2><%= l(:label_kanban_settings) %></h2>
 
 <%= form_tag(project_kanban_update_settings_path(@project), method: :patch) do %>

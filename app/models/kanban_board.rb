@@ -107,7 +107,8 @@ class KanbanBoard < ActiveRecord::Base
     scope = scope.where(fixed_version_id: filters[:version_id]) if filters[:version_id].present?
     scope = scope.where(category_id: filters[:category_id]) if filters[:category_id].present?
     if filters[:search].present?
-      scope = scope.where('LOWER(subject) LIKE ?', "%#{filters[:search].downcase}%")
+      term = sanitize_sql_like(filters[:search].downcase)
+      scope = scope.where('LOWER(subject) LIKE ?', "%#{term}%")
     end
     scope
   end

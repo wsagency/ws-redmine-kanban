@@ -63,6 +63,11 @@ class KanbanBoardsController < ApplicationController
   end
 
   def quick_create
+    unless User.current.allowed_to?(:add_issues, @project)
+      render json: { success: false, error: l(:error_kanban_create_failed) }, status: :forbidden
+      return
+    end
+
     issue = Issue.new
     issue.project = @project
     issue.author = User.current
@@ -181,7 +186,9 @@ class KanbanBoardsController < ApplicationController
       next unless column
       column.position = column_params[:position] if column_params[:position].present?
       column.wip_limit = column_params[:wip_limit].presence
-      column.save
+      unless column.save
+        @board.errors.add(:base, column.errors.full_messages.join(', '))
+      end
     end
   end
 end
