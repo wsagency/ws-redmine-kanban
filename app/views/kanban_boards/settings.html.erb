@@ -1,0 +1,76 @@
+<h2><%= l(:label_kanban_settings) %></h2>
+
+<%= form_tag(project_kanban_update_settings_path(@project), method: :patch) do %>
+
+  <%# Column Management %>
+  <fieldset class="kanban-settings-section">
+    <legend><%= l(:label_kanban_columns) %></legend>
+    <table class="list kanban-columns-table">
+      <thead>
+        <tr>
+          <th><%= l(:field_status) %></th>
+          <th><%= l(:field_position) %></th>
+          <th><%= l(:label_kanban_wip_limit) %></th>
+        </tr>
+      </thead>
+      <tbody id="kanban-columns-sortable">
+        <% @columns.each_with_index do |column, index| %>
+          <tr class="kanban-column-row" data-column-id="<%= column.id %>">
+            <td>
+              <%= column.status_name %>
+              <input type="hidden" name="columns[][id]" value="<%= column.id %>">
+            </td>
+            <td>
+              <input type="number" name="columns[][position]" value="<%= column.position %>"
+                     min="1" class="kanban-position-input" size="3">
+            </td>
+            <td>
+              <input type="number" name="columns[][wip_limit]" value="<%= column.wip_limit %>"
+                     min="1" placeholder="<%= l(:label_kanban_no_limit) %>"
+                     class="kanban-wip-input" size="5">
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </fieldset>
+
+  <%# Swimlane Configuration %>
+  <fieldset class="kanban-settings-section">
+    <legend><%= l(:label_kanban_swimlanes) %></legend>
+    <p>
+      <label for="board_swimlane_by"><%= l(:label_kanban_swimlanes) %></label>
+      <select name="board[swimlane_by]" id="board_swimlane_by">
+        <option value="none" <%= 'selected' if @board.swimlane_setting == 'none' %>><%= l(:label_kanban_swimlane_none) %></option>
+        <option value="assignee" <%= 'selected' if @board.swimlane_setting == 'assignee' %>><%= l(:label_kanban_swimlane_assignee) %></option>
+        <option value="priority" <%= 'selected' if @board.swimlane_setting == 'priority' %>><%= l(:label_kanban_swimlane_priority) %></option>
+        <option value="tracker" <%= 'selected' if @board.swimlane_setting == 'tracker' %>><%= l(:label_kanban_swimlane_tracker) %></option>
+        <option value="category" <%= 'selected' if @board.swimlane_setting == 'category' %>><%= l(:label_kanban_swimlane_category) %></option>
+        <option value="version" <%= 'selected' if @board.swimlane_setting == 'version' %>><%= l(:label_kanban_swimlane_version) %></option>
+      </select>
+    </p>
+  </fieldset>
+
+  <%# Card Field Configuration %>
+  <fieldset class="kanban-settings-section">
+    <legend><%= l(:label_kanban_card_fields) %></legend>
+    <% card_field_options = [
+         ['assignee', l(:field_assigned_to)],
+         ['priority', l(:field_priority)],
+         ['tracker', l(:field_tracker)],
+         ['due_date', l(:field_due_date)]
+       ] %>
+    <% card_field_options.each do |value, label| %>
+      <label class="kanban-card-field-option">
+        <input type="checkbox" name="board[card_fields][]" value="<%= value %>"
+               <%= 'checked' if @board.card_fields.include?(value) %>>
+        <%= label %>
+      </label>
+    <% end %>
+  </fieldset>
+
+  <p>
+    <%= submit_tag l(:button_save), class: 'btn btn-primary' %>
+    <%= link_to l(:button_cancel), project_kanban_path(@project) %>
+  </p>
+<% end %>

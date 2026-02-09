@@ -1,0 +1,27 @@
+col_new:
+  id: 1
+  board_id: 1
+  issue_status_id: 1
+  position: 1
+  wip_limit:
+
+col_in_progress:
+  id: 2
+  board_id: 1
+  issue_status_id: 2
+  position: 2
+  wip_limit: 3
+
+col_resolved:
+  id: 3
+  board_id: 1
+  issue_status_id: 3
+  position: 3
+  wip_limit:
+
+col_closed:
+  id: 4
+  board_id: 1
+  issue_status_id: 5
+  position: 4
+  wip_limit:

@@ -1,0 +1,29 @@
+board_one:
+  id: 1
+  project_id: 1
+  name: "Test Board"
+  board_type: "kanban"
+  is_default: true
+  settings: '{"swimlane_by":"none","card_fields":["assignee","priority","tracker","due_date"],"collapsed_swimlanes":[]}'
+  created_at: <%= 1.day.ago.to_fs(:db) %>
+  updated_at: <%= 1.day.ago.to_fs(:db) %>
+
+board_two:
+  id: 2
+  project_id: 1
+  name: "Second Board"
+  board_type: "kanban"
+  is_default: false
+  settings: '{"swimlane_by":"assignee","card_fields":["assignee","priority"],"collapsed_swimlanes":[]}'
+  created_at: <%= 1.day.ago.to_fs(:db) %>
+  updated_at: <%= 1.day.ago.to_fs(:db) %>
+
+board_three:
+  id: 3
+  project_id: 2
+  name: "Other Project Board"
+  board_type: "kanban"
+  is_default: true
+  settings: '{"swimlane_by":"none","card_fields":["assignee","priority","tracker","due_date"],"collapsed_swimlanes":[]}'
+  created_at: <%= 1.day.ago.to_fs(:db) %>
+  updated_at: <%= 1.day.ago.to_fs(:db) %>

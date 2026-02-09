@@ -1,0 +1,45 @@
+<div class="kanban-card"
+     data-issue-id="<%= issue.id %>"
+     data-status-id="<%= issue.status_id %>"
+     data-assignee-id="<%= issue.assigned_to_id %>"
+     data-tracker-id="<%= issue.tracker_id %>"
+     data-priority-id="<%= issue.priority_id %>"
+     data-version-id="<%= issue.fixed_version_id %>"
+     data-category-id="<%= issue.category_id %>">
+
+  <div class="kanban-card-header">
+    <span class="kanban-card-tracker tracker-<%= issue.tracker_id %>">
+      <%= issue.tracker.name %>
+    </span>
+    <% if board.card_fields.include?('priority') %>
+      <span class="kanban-card-priority <%= kanban_priority_class(issue.priority) %>"
+            title="<%= issue.priority.name %>">
+        <%= kanban_priority_icon(issue.priority).html_safe %>
+      </span>
+    <% end %>
+  </div>
+
+  <div class="kanban-card-id">
+    <%= link_to "##{issue.id}", issue_path(issue), class: 'kanban-card-link' %>
+  </div>
+
+  <div class="kanban-card-subject" title="<%= issue.subject %>">
+    <%= link_to truncate(issue.subject, length: 80), issue_path(issue), class: 'kanban-card-subject-link' %>
+  </div>
+
+  <div class="kanban-card-footer">
+    <div class="kanban-card-meta">
+      <% if board.card_fields.include?('due_date') && issue.due_date %>
+        <span class="kanban-card-due-date <%= kanban_card_due_date_class(issue) %>">
+          <%= format_date(issue.due_date) %>
+        </span>
+      <% end %>
+    </div>
+
+    <% if board.card_fields.include?('assignee') %>
+      <div class="kanban-card-avatar">
+        <%= kanban_card_assignee_avatar(issue.assigned_to) %>
+      </div>
+    <% end %>
+  </div>
+</div>

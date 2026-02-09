@@ -1,0 +1,187 @@
+# frozen_string_literal: true
+
+class KanbanBoardsController < ApplicationController
+  before_action :find_project_by_project_id
+  before_action :authorize
+  before_action :find_board, except: [:create_board]
+
+  helper :kanban_boards
+
+  def show
+    load_board_data
+  end
+
+  def board_data
+    load_board_data
+    columns_data = @columns.map do |column|
+      issues = @issues_by_column[column.issue_status_id] || []
+      {
+        id: column.id,
+        status_id: column.issue_status_id,
+        name: column.status_name,
+        position: column.position,
+        wip_limit: column.wip_limit,
+        issue_count: issues.size,
+        wip_reached: column.wip_reached?(@project),
+        wip_exceeded: column.wip_exceeded?(@project),
+        issues: issues.map { |issue| issue_to_json(issue) }
+      }
+    end
+
+    render json: { columns: columns_data, swimlane_by: @board.swimlane_setting }
+  end
+
+  def move_issue
+    issue = @project.issues.find(params[:issue_id])
+    target_status = IssueStatus.find(params[:target_status_id])
+    target_column = @board.column_for_status(target_status.id)
+
+    if target_column.nil?
+      render json: { success: false, error: l(:error_kanban_move_failed) }, status: :unprocessable_entity
+      return
+    end
+
+    if @board.wip_limit_exceeded?(target_column, exclude_issue: issue)
+      render json: {
+        success: false,
+        error: l(:error_kanban_wip_limit_reached, column: target_column.status_name)
+      }, status: :unprocessable_entity
+      return
+    end
+
+    issue.init_journal(User.current)
+    issue.status = target_status
+
+    if issue.save
+      render json: { success: true, message: l(:notice_kanban_issue_moved) }
+    else
+      render json: {
+        success: false,
+        error: issue.errors.full_messages.join(', ')
+      }, status: :unprocessable_entity
+    end
+  end
+
+  def quick_create
+    issue = Issue.new
+    issue.project = @project
+    issue.author = User.current
+    issue.subject = params[:subject]
+    issue.status_id = params[:status_id]
+    issue.tracker_id = params[:tracker_id].presence || @project.trackers.first&.id
+    issue.assigned_to_id = params[:assigned_to_id] if params[:assigned_to_id].present?
+    issue.priority = IssuePriority.default || IssuePriority.first
+
+    if issue.save
+      render json: {
+        success: true,
+        message: l(:notice_kanban_issue_created),
+        issue: issue_to_json(issue)
+      }
+    else
+      render json: {
+        success: false,
+        error: issue.errors.full_messages.join(', ')
+      }, status: :unprocessable_entity
+    end
+  end
+
+  def settings
+    @columns = @board.kanban_columns.includes(:issue_status)
+    @available_statuses = IssueStatus.sorted
+  end
+
+  def update_settings
+    if params[:board].present?
+      settings = @board.settings || {}
+      settings['swimlane_by'] = params[:board][:swimlane_by] if params[:board][:swimlane_by].present?
+      settings['card_fields'] = params[:board][:card_fields] if params[:board][:card_fields].present?
+      @board.settings = settings
+    end
+
+    update_columns_from_params if params[:columns].present?
+
+    if @board.save
+      flash[:notice] = l(:notice_kanban_settings_saved)
+      redirect_to project_kanban_settings_path(@project)
+    else
+      @columns = @board.kanban_columns.includes(:issue_status)
+      @available_statuses = IssueStatus.sorted
+      render action: 'settings'
+    end
+  end
+
+  def create_board
+    @board = KanbanBoard.new(
+      project: @project,
+      name: params[:name] || "#{@project.name} Board",
+      board_type: 'kanban',
+      is_default: !KanbanBoard.where(project: @project, is_default: true).exists?
+    )
+
+    if @board.save
+      @board.create_default_columns!
+      flash[:notice] = l(:notice_kanban_settings_saved)
+      redirect_to project_kanban_path(@project)
+    else
+      flash[:error] = @board.errors.full_messages.join(', ')
+      redirect_to project_kanban_settings_path(@project)
+    end
+  end
+
+  private
+
+  def find_board
+    @board = KanbanBoard.find_or_create_default(@project)
+  end
+
+  def load_board_data
+    @columns = @board.kanban_columns.includes(:issue_status)
+    @filters = extract_filters
+    @issues_by_column = @board.issues_by_column(@filters)
+  end
+
+  def extract_filters
+    filters = {}
+    filters[:assignee_id] = params[:assignee_id] if params[:assignee_id].present?
+    filters[:tracker_id] = params[:tracker_id] if params[:tracker_id].present?
+    filters[:priority_id] = params[:priority_id] if params[:priority_id].present?
+    filters[:version_id] = params[:version_id] if params[:version_id].present?
+    filters[:category_id] = params[:category_id] if params[:category_id].present?
+    filters[:search] = params[:search] if params[:search].present?
+    if params[:only_my_issues] == '1' && User.current.logged?
+      filters[:assignee_id] = User.current.id
+    end
+    filters
+  end
+
+  def issue_to_json(issue)
+    {
+      id: issue.id,
+      subject: issue.subject,
+      status_id: issue.status_id,
+      status_name: issue.status.name,
+      tracker_id: issue.tracker_id,
+      tracker_name: issue.tracker.name,
+      priority_id: issue.priority_id,
+      priority_name: issue.priority.name,
+      priority_position: issue.priority.position,
+      assigned_to_id: issue.assigned_to_id,
+      assigned_to_name: issue.assigned_to&.name,
+      due_date: issue.due_date&.iso8601,
+      category_id: issue.category_id,
+      fixed_version_id: issue.fixed_version_id,
+      url: issue_path(issue)
+    }
+  end
+
+  def update_columns_from_params
+    params[:columns].each do |column_params|
+      column = @board.kanban_columns.find_by(id: column_params[:id])
+      next unless column
+      column.position = column_params[:position] if column_params[:position].present?
+      column.wip_limit = column_params[:wip_limit].presence
+      column.save
+    end
+  end
+end

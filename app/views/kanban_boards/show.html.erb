@@ -1,0 +1,107 @@
+<% content_for :header_tags do %>
+  <%= stylesheet_link_tag 'kanban', plugin: :redmine_agile_kanban %>
+<% end %>
+
+<div id="kanban-board-container"
+     data-board-id="<%= @board.id %>"
+     data-project-id="<%= @project.identifier %>"
+     data-move-url="<%= project_kanban_move_issue_path(@project) %>"
+     data-quick-create-url="<%= project_kanban_quick_create_path(@project) %>"
+     data-board-data-url="<%= project_kanban_board_data_path(@project, format: :json) %>"
+     data-authenticity-token="<%= form_authenticity_token %>">
+
+  <%# Filter Bar %>
+  <div id="kanban-filters" class="kanban-filters">
+    <div class="kanban-filter-group">
+      <label for="kanban-filter-assignee"><%= l(:label_kanban_filter_assignee) %></label>
+      <select id="kanban-filter-assignee" name="assignee_id" class="kanban-filter-select">
+        <option value=""><%= l(:label_all) %></option>
+        <% kanban_filter_options_for_assignees(@project).each do |name, id| %>
+          <option value="<%= id %>" <%= 'selected' if params[:assignee_id].to_s == id.to_s %>><%= name %></option>
+        <% end %>
+      </select>
+
+      <label for="kanban-filter-tracker"><%= l(:label_kanban_filter_tracker) %></label>
+      <select id="kanban-filter-tracker" name="tracker_id" class="kanban-filter-select">
+        <option value=""><%= l(:label_all) %></option>
+        <% kanban_filter_options_for_trackers(@project).each do |name, id| %>
+          <option value="<%= id %>" <%= 'selected' if params[:tracker_id].to_s == id.to_s %>><%= name %></option>
+        <% end %>
+      </select>
+
+      <label for="kanban-filter-priority"><%= l(:label_kanban_filter_priority) %></label>
+      <select id="kanban-filter-priority" name="priority_id" class="kanban-filter-select">
+        <option value=""><%= l(:label_all) %></option>
+        <% kanban_filter_options_for_priorities.each do |name, id| %>
+          <option value="<%= id %>" <%= 'selected' if params[:priority_id].to_s == id.to_s %>><%= name %></option>
+        <% end %>
+      </select>
+
+      <label for="kanban-filter-version"><%= l(:label_kanban_filter_version) %></label>
+      <select id="kanban-filter-version" name="version_id" class="kanban-filter-select">
+        <option value=""><%= l(:label_all) %></option>
+        <% kanban_filter_options_for_versions(@project).each do |name, id| %>
+          <option value="<%= id %>" <%= 'selected' if params[:version_id].to_s == id.to_s %>><%= name %></option>
+        <% end %>
+      </select>
+    </div>
+
+    <div class="kanban-filter-group kanban-filter-group-right">
+      <label class="kanban-toggle-label">
+        <input type="checkbox" id="kanban-filter-my-issues" name="only_my_issues" value="1"
+               <%= 'checked' if params[:only_my_issues] == '1' %>>
+        <%= l(:label_kanban_only_my_issues) %>
+      </label>
+
+      <input type="text" id="kanban-filter-search" name="search"
+             placeholder="<%= l(:label_kanban_filter_search) %>"
+             value="<%= h(params[:search]) %>"
+             class="kanban-filter-search">
+    </div>
+  </div>
+
+  <%# Board Area %>
+  <div id="kanban-board" class="kanban-board" style="grid-template-columns: repeat(<%= @columns.size %>, 1fr);">
+    <% @columns.each do |column| %>
+      <% issues = @issues_by_column[column.issue_status_id] || [] %>
+      <% wip_class = kanban_wip_class(column, @project) %>
+      <div class="kanban-column <%= wip_class %>"
+           data-status-id="<%= column.issue_status_id %>"
+           data-column-id="<%= column.id %>">
+
+        <div class="kanban-column-header">
+          <span class="kanban-column-name"><%= column.status_name %></span>
+          <span class="kanban-column-count">
+            <%= issues.size %>
+            <% if column.wip_limit.present? %>
+              / <%= column.wip_limit %>
+            <% end %>
+          </span>
+        </div>
+
+        <div class="kanban-column-body" data-status-id="<%= column.issue_status_id %>">
+          <% issues.each do |issue| %>
+            <%= render partial: 'kanban_boards/card', locals: { issue: issue, board: @board } %>
+          <% end %>
+        </div>
+
+        <% if User.current.allowed_to?(:move_kanban_issues, @project) %>
+          <div class="kanban-quick-add">
+            <input type="text" class="kanban-quick-add-input" placeholder="<%= l(:label_kanban_quick_add) %>"
+                   data-status-id="<%= column.issue_status_id %>">
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if User.current.allowed_to?(:manage_kanban_board, @project) %>
+    <div class="kanban-board-actions">
+      <a href="<%= project_kanban_settings_path(@project) %>" class="icon icon-settings">
+        <%= l(:label_kanban_settings) %>
+      </a>
+    </div>
+  <% end %>
+</div>
+
+<%= html_title(l(:label_kanban_board)) %>
