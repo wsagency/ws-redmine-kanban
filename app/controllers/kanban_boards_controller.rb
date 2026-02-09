@@ -93,7 +93,7 @@ class KanbanBoardsController < ApplicationController
 
   def issue_detail
     @issue = @project.issues.includes(:status, :assigned_to, :tracker, :priority, :category, :fixed_version, :author).find(params[:issue_id])
-    children = @issue.children.includes(:status, :priority, :assigned_to, :tracker).to_a
+    children = Issue.where(parent_id: @issue.id).includes(:status, :priority, :assigned_to, :tracker).to_a
     journals = @issue.journals.includes(:user, :details).reorder(created_on: :desc).limit(10).to_a
 
     render json: {
@@ -262,8 +262,8 @@ class KanbanBoardsController < ApplicationController
       url: issue_path(issue),
       parent_id: issue.parent_id,
       is_subtask: issue.parent_id.present?,
-      children_count: issue.children.size,
-      children_done_count: issue.children.select(&:closed?).size,
+      children_count: Issue.where(parent_id: issue.id).count,
+      children_done_count: Issue.where(parent_id: issue.id).where(status_id: IssueStatus.where(is_closed: true).select(:id)).count,
       estimated_hours: issue.estimated_hours,
       spent_hours: issue.spent_hours,
       done_ratio: issue.done_ratio,

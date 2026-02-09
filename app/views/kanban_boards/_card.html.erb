@@ -81,9 +81,9 @@
       <% end %>
     </div>
 
-    <% children_count = issue.children.size %>
+    <% children_count = Issue.where(parent_id: issue.id).count %>
     <% if children_count > 0 %>
-      <% done_count = issue.children.select(&:closed?).size %>
+      <% done_count = Issue.where(parent_id: issue.id).where(status_id: IssueStatus.where(is_closed: true).select(:id)).count %>
       <div class="kanban-card-subtasks">
         <span class="kanban-subtask-badge">
           <span class="kanban-subtask-icon">&#9776;</span>
