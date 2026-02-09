@@ -102,12 +102,11 @@
 
   KanbanSidebar.prototype.loadIssueDetail = function (issueId) {
     var self = this;
-    var url = this.issueDetailUrl + '?issue_id=' + encodeURIComponent(issueId);
+    var url = this.issueDetailUrl + '.json?issue_id=' + encodeURIComponent(issueId);
 
     fetch(url, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json',
         'X-CSRF-Token': getCsrfToken()
       },
       credentials: 'same-origin'

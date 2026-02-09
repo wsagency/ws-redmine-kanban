@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class KanbanBoardsController < ApplicationController
+  accept_api_auth :board_data, :issue_detail, :move_issue, :quick_create, :update_issue
   before_action :find_project_by_project_id
   before_action :authorize
   before_action :find_board, except: [:create_board]
