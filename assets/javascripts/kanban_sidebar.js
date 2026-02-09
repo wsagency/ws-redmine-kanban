@@ -102,11 +102,12 @@
 
   KanbanSidebar.prototype.loadIssueDetail = function (issueId) {
     var self = this;
-    var url = this.issueDetailUrl + '.json?issue_id=' + encodeURIComponent(issueId);
+    var url = this.issueDetailUrl + '?issue_id=' + encodeURIComponent(issueId) + '&format=json';
 
     fetch(url, {
       method: 'GET',
       headers: {
+        'X-Requested-With': 'XMLHttpRequest',
         'X-CSRF-Token': getCsrfToken()
       },
       credentials: 'same-origin'
@@ -375,11 +376,11 @@
     body.append(field, value);
     body.append(getCsrfParam(), getCsrfToken());
 
-    fetch(this.updateIssueUrl, {
+    fetch(this.updateIssueUrl + '?format=json', {
       method: 'PATCH',
       headers: {
-        'X-CSRF-Token': getCsrfToken(),
-        'Accept': 'application/json'
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-Token': getCsrfToken()
       },
       body: body,
       credentials: 'same-origin'

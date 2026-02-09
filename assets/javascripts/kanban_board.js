@@ -284,11 +284,11 @@
     body.append('position', position);
     body.append(getCsrfParam(), getCsrfToken());
 
-    fetch(this.moveUrl, {
+    fetch(this.moveUrl + '?format=json', {
       method: 'PATCH',
       headers: {
-        'X-CSRF-Token': getCsrfToken(),
-        'Accept': 'application/json'
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-Token': getCsrfToken()
       },
       body: body,
       credentials: 'same-origin'
@@ -361,11 +361,11 @@
     body.append('status_id', statusId);
     body.append(getCsrfParam(), getCsrfToken());
 
-    fetch(this.quickCreateUrl, {
+    fetch(this.quickCreateUrl + '?format=json', {
       method: 'POST',
       headers: {
-        'X-CSRF-Token': getCsrfToken(),
-        'Accept': 'application/json'
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-Token': getCsrfToken()
       },
       body: body,
       credentials: 'same-origin'
