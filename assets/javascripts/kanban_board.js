@@ -335,85 +335,26 @@
 
   KanbanBoard.prototype.initQuickCreate = function () {
     var self = this;
-    var buttons = this.boardEl.querySelectorAll('.kanban-quick-add-btn');
+    var inputs = this.boardEl.querySelectorAll('.kanban-quick-add-input');
 
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].addEventListener('click', function (e) {
-        var column = e.target.closest('.kanban-column');
-        self.showQuickCreateForm(column);
-      });
+    for (var i = 0; i < inputs.length; i++) {
+      (function (input) {
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            var subject = input.value.trim();
+            if (!subject) return;
+            var statusId = input.getAttribute('data-status-id');
+            var columnEl = input.closest('.kanban-column');
+            input.disabled = true;
+            self.submitQuickCreate(subject, statusId, columnEl, input);
+          }
+        });
+      })(inputs[i]);
     }
   };
 
-  KanbanBoard.prototype.showQuickCreateForm = function (columnEl) {
-    // If form already visible, just focus it
-    var existing = columnEl.querySelector('.kanban-quick-add-form');
-    if (existing) {
-      var existingInput = existing.querySelector('.kanban-quick-add-input');
-      if (existingInput) existingInput.focus();
-      return;
-    }
-
-    var addBtn = columnEl.querySelector('.kanban-quick-add');
-    if (addBtn) addBtn.style.display = 'none';
-
-    var statusId = columnEl.getAttribute('data-status-id');
-    var self = this;
-
-    var input = buildEl('input', {
-      type: 'text',
-      className: 'kanban-quick-add-input',
-      placeholder: 'Issue subject...',
-      autocomplete: 'off'
-    });
-
-    var submitBtn = buildEl('button', {
-      type: 'button',
-      className: 'kanban-quick-add-submit',
-      textContent: 'Add'
-    });
-
-    var cancelBtn = buildEl('button', {
-      type: 'button',
-      className: 'kanban-quick-add-cancel',
-      textContent: 'Cancel'
-    });
-
-    var form = buildEl('div', { className: 'kanban-quick-add-form' }, [
-      input,
-      buildEl('div', { className: 'kanban-quick-add-actions' }, [submitBtn, cancelBtn])
-    ]);
-
-    var cardsContainer = columnEl.querySelector('.kanban-column-cards');
-    cardsContainer.parentNode.insertBefore(form, cardsContainer.nextSibling);
-
-    input.focus();
-
-    var doSubmit = function () {
-      var subject = input.value.trim();
-      if (!subject) return;
-      submitBtn.disabled = true;
-      input.disabled = true;
-      self.submitQuickCreate(subject, statusId, columnEl, form);
-    };
-
-    submitBtn.addEventListener('click', doSubmit);
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); doSubmit(); }
-      else if (e.key === 'Escape') { self.hideQuickCreateForm(columnEl, form); }
-    });
-    cancelBtn.addEventListener('click', function () {
-      self.hideQuickCreateForm(columnEl, form);
-    });
-  };
-
-  KanbanBoard.prototype.hideQuickCreateForm = function (columnEl, formEl) {
-    if (formEl && formEl.parentNode) formEl.parentNode.removeChild(formEl);
-    var addBtn = columnEl.querySelector('.kanban-quick-add');
-    if (addBtn) addBtn.style.display = '';
-  };
-
-  KanbanBoard.prototype.submitQuickCreate = function (subject, statusId, columnEl, formEl) {
+  KanbanBoard.prototype.submitQuickCreate = function (subject, statusId, columnEl, inputEl) {
     var self = this;
     var body = new FormData();
     body.append('subject', subject);
@@ -439,24 +380,18 @@
         var card = self.createCardElement(issue);
         cardsContainer.appendChild(card);
         updateColumnCount(cardsContainer);
-        self.hideQuickCreateForm(columnEl, formEl);
+        inputEl.value = '';
+        inputEl.disabled = false;
         showNotification('Issue #' + issue.id + ' created.', 'success');
       } else {
         var msg = (result.data && result.data.error) || 'Failed to create issue.';
         showNotification(msg, 'error');
-        self.reenableFormInputs(formEl);
+        inputEl.disabled = false;
       }
     }).catch(function () {
       showNotification('Network error. Please try again.', 'error');
-      self.reenableFormInputs(formEl);
+      inputEl.disabled = false;
     });
-  };
-
-  KanbanBoard.prototype.reenableFormInputs = function (formEl) {
-    var input = formEl.querySelector('.kanban-quick-add-input');
-    var btn = formEl.querySelector('.kanban-quick-add-submit');
-    if (input) input.disabled = false;
-    if (btn) btn.disabled = false;
   };
 
   KanbanBoard.prototype.createCardElement = function (issue) {

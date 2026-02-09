@@ -76,7 +76,7 @@
        data-issue-detail-url="<%= project_kanban_issue_detail_path(@project) %>"
        data-update-issue-url="<%= project_kanban_update_issue_path(@project) %>"
        data-hide-subtasks="<%= @board.hide_subtasks_default %>"
-       style="grid-template-columns: repeat(<%= @columns.size %>, 1fr);">
+       data-current-user-id="<%= User.current.id %>">
     <% @columns.each do |column| %>
       <% issues = @issues_by_column[column.issue_status_id] || [] %>
       <% wip_class = kanban_wip_class(column, @project) %>

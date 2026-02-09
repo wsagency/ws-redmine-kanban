@@ -49,7 +49,7 @@
     });
 
     // Search box with debounce
-    var searchInput = document.getElementById('kanban-search');
+    var searchInput = document.getElementById('kanban-filter-search');
     if (searchInput) {
       searchInput.addEventListener('input', function () {
         clearTimeout(self.debounceTimer);
@@ -58,10 +58,9 @@
     }
 
     // "Only My Issues" toggle
-    var myIssuesToggle = document.getElementById('kanban-my-issues');
+    var myIssuesToggle = document.getElementById('kanban-filter-my-issues');
     if (myIssuesToggle) {
-      myIssuesToggle.addEventListener('click', function () {
-        this.classList.toggle('active');
+      myIssuesToggle.addEventListener('change', function () {
         self.applyFilters();
       });
     }
@@ -74,8 +73,8 @@
     var trackerId = this.getSelectValue('kanban-filter-tracker');
     var priorityId = this.getSelectValue('kanban-filter-priority');
     var versionId = this.getSelectValue('kanban-filter-version');
-    var searchText = this.getInputValue('kanban-search').toLowerCase();
-    var myIssuesOnly = this.isToggleActive('kanban-my-issues');
+    var searchText = this.getInputValue('kanban-filter-search').toLowerCase();
+    var myIssuesOnly = this.isToggleActive('kanban-filter-my-issues');
 
     var cards = this.boardEl.querySelectorAll('.kanban-card');
 
@@ -118,13 +117,15 @@
         }
       }
 
-      // Search text filter (case-insensitive on subject + card key)
+      // Search text filter (case-insensitive on subject + card ID)
       if (visible && searchText) {
         var subjectEl = card.querySelector('.kanban-card-subject');
-        var keyEl = card.querySelector('.kanban-card-key');
+        var keyEl = card.querySelector('.kanban-card-id');
         var cardText = '';
         if (subjectEl) cardText += subjectEl.textContent.toLowerCase();
         if (keyEl) cardText += ' ' + keyEl.textContent.toLowerCase();
+        var subjectData = card.getAttribute('data-subject');
+        if (subjectData) cardText += ' ' + subjectData.toLowerCase();
         if (cardText.indexOf(searchText) === -1) {
           visible = false;
         }
