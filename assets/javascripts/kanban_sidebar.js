@@ -200,16 +200,33 @@
     var url = this.issueDetailUrl + '?issue_id=' + encodeURIComponent(issueId) + '&format=json';
 
     kanbanFetch(url, { method: 'GET' })
-      .then(function (resp) { return resp.json(); })
+      .then(function (resp) {
+        if (!resp.ok) {
+          throw new Error('HTTP ' + resp.status);
+        }
+        var ct = resp.headers.get('content-type') || '';
+        if (ct.indexOf('json') === -1) {
+          throw new Error('Non-JSON response. Please reload the page.');
+        }
+        return resp.json();
+      })
       .then(function (data) {
         if (String(self.currentIssueId) === String(issueId)) {
+          if (!data || !data.id) {
+            throw new Error('Invalid issue data received.');
+          }
           self.currentIssueData = data;
           self.renderIssueDetail(data);
         }
       })
-      .catch(function () {
+      .catch(function (err) {
+        console.error('Kanban sidebar: failed to load issue #' + issueId, err);
         self.contentEl.textContent = '';
-        self.contentEl.appendChild(buildEl('div', { className: 'kanban-sidebar-loading', textContent: 'Failed to load issue details.' }));
+        var msg = (err && err.message) || 'Failed to load issue details.';
+        if (String(msg).indexOf('403') !== -1) {
+          msg = 'Access denied. Please reload the page and try again.';
+        }
+        self.contentEl.appendChild(buildEl('div', { className: 'kanban-sidebar-loading', textContent: msg }));
       });
   };
 
@@ -220,13 +237,13 @@
   KanbanSidebar.prototype.renderIssueDetail = function (issue) {
     var self = this;
     var canEdit = issue.can_edit;
-    this.titleEl.textContent = issue.tracker_name + ' #' + issue.id;
+    this.titleEl.textContent = (issue.tracker_name || 'Issue') + ' #' + (issue.id || '?');
 
     var container = document.createDocumentFragment();
 
     // Subject
     var subjectSection = buildEl('div', { className: 'kanban-sidebar-section' });
-    var subjectDiv = buildEl('div', { className: 'kanban-sidebar-subject', textContent: issue.subject });
+    var subjectDiv = buildEl('div', { className: 'kanban-sidebar-subject', textContent: issue.subject || '(no subject)' });
     if (canEdit) {
       subjectDiv.setAttribute('data-field', 'subject');
       subjectDiv.title = 'Click to edit';
@@ -248,7 +265,7 @@
 
     // Author (read-only)
     fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-label', textContent: 'Author' }));
-    fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-value', textContent: issue.author_name || '' }));
+    fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-value', textContent: issue.author_name || '\u2014' }));
 
     // Parent task
     fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-label', textContent: 'Parent task' }));
@@ -272,7 +289,7 @@
 
     // Spent time (read-only)
     fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-label', textContent: 'Spent time' }));
-    fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-value', textContent: (issue.spent_hours || 0) + ' hours' }));
+    fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-value', textContent: (issue.spent_hours != null ? issue.spent_hours : 0) + ' hours' }));
 
     // Done ratio
     fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-label', textContent: '% Done' }));
@@ -537,7 +554,10 @@
     grid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-label', textContent: label }));
     var valEl = buildEl('span', { className: 'kanban-sidebar-field-value' });
 
-    if (canEdit && options && options.length > 0) {
+    // Normalize options to always be an array
+    if (!options || !Array.isArray(options)) options = [];
+
+    if (canEdit && options.length > 0) {
       var select = document.createElement('select');
       select.setAttribute('data-field', field);
       if (emptyLabel) {
@@ -550,16 +570,16 @@
       for (var i = 0; i < options.length; i++) {
         var opt = document.createElement('option');
         opt.value = options[i].id;
-        opt.textContent = options[i].name;
-        if (options[i].id === currentVal) opt.selected = true;
+        opt.textContent = options[i].name || '\u2014';
+        if (String(options[i].id) === String(currentVal)) opt.selected = true;
         select.appendChild(opt);
       }
       valEl.appendChild(select);
     } else {
-      var display = emptyLabel || '';
-      if (options) {
+      var display = emptyLabel || '\u2014';
+      if (options.length > 0 && currentVal != null) {
         for (var k = 0; k < options.length; k++) {
-          if (options[k].id === currentVal) { display = options[k].name; break; }
+          if (String(options[k].id) === String(currentVal)) { display = options[k].name || '\u2014'; break; }
         }
       }
       valEl.textContent = display;
@@ -576,16 +596,18 @@
     var valEl = buildEl('span', { className: 'kanban-sidebar-field-value' });
     if (canEdit) {
       var attrs = {
-        type: type, 'data-field': field, className: 'kanban-sidebar-input', value: value || ''
+        type: type, 'data-field': field, className: 'kanban-sidebar-input', value: (value != null ? value : '')
       };
       if (placeholder) attrs.placeholder = placeholder;
       if (type === 'number') { attrs.step = '0.25'; attrs.min = '0'; }
       valEl.appendChild(buildEl('input', attrs));
     } else {
-      if (type === 'number' && value) {
-        valEl.textContent = value + ' hours';
+      if (type === 'number' && value != null && value !== '') {
+        valEl.textContent = value + (placeholder ? ' ' + placeholder : '');
+      } else if (type === 'date' && value) {
+        valEl.textContent = value;
       } else {
-        valEl.textContent = value || '-- Not set --';
+        valEl.textContent = value || '\u2014';
       }
     }
     grid.appendChild(valEl);
@@ -1023,11 +1045,11 @@
     // Update subject
     var subjectEl = card.querySelector('.kanban-card-subject');
     if (subjectEl) {
-      subjectEl.textContent = issue.subject;
-      subjectEl.title = issue.subject;
+      subjectEl.textContent = issue.subject || '';
+      subjectEl.title = issue.subject || '';
     }
 
-    // Update assignee avatar
+    // Update assignee avatar (now in footer)
     var avatarEl = card.querySelector('.kanban-card-avatar');
     if (avatarEl) {
       avatarEl.textContent = '';
@@ -1048,7 +1070,7 @@
       }
     }
 
-    // Update meta row
+    // Update meta row — new order: tracker, category, due date, priority, est, progress, version
     var metaEl = card.querySelector('.kanban-card-meta');
     if (metaEl) {
       metaEl.textContent = '';
@@ -1059,12 +1081,8 @@
           textContent: issue.tracker_name
         }));
       }
-      if (issue.priority_name) {
-        metaEl.appendChild(buildEl('span', {
-          className: 'kanban-card-priority-badge ' + pInfo.cls,
-          title: issue.priority_name,
-          textContent: pInfo.symbol + ' ' + issue.priority_name
-        }));
+      if (issue.category_name) {
+        metaEl.appendChild(buildEl('span', { className: 'kanban-card-category', textContent: issue.category_name }));
       }
       if (issue.due_date) {
         var dueDate = new Date(issue.due_date);
@@ -1072,7 +1090,14 @@
         var dueClass = 'kanban-card-due-date';
         if (dueDate < today) dueClass += ' due-overdue';
         else if (dueDate.getTime() === today.getTime()) dueClass += ' due-today';
-        metaEl.appendChild(buildEl('span', { className: dueClass, textContent: issue.due_date }));
+        metaEl.appendChild(buildEl('span', { className: dueClass, textContent: '\uD83D\uDCC5 ' + issue.due_date }));
+      }
+      if (issue.priority_name) {
+        metaEl.appendChild(buildEl('span', {
+          className: 'kanban-card-priority-badge ' + pInfo.cls,
+          title: issue.priority_name,
+          textContent: pInfo.symbol + ' ' + issue.priority_name
+        }));
       }
       if (issue.estimated_hours) {
         metaEl.appendChild(buildEl('span', {
@@ -1086,9 +1111,6 @@
         progEl.appendChild(buildEl('span', { className: 'kanban-card-progress-bar', style: 'width: ' + issue.done_ratio + '%' }));
         progEl.appendChild(buildEl('span', { className: 'kanban-card-progress-text', textContent: issue.done_ratio + '%' }));
         metaEl.appendChild(progEl);
-      }
-      if (issue.category_name) {
-        metaEl.appendChild(buildEl('span', { className: 'kanban-card-field kanban-card-category', textContent: issue.category_name }));
       }
       if (issue.fixed_version_name) {
         metaEl.appendChild(buildEl('span', { className: 'kanban-card-field kanban-card-version', textContent: issue.fixed_version_name }));

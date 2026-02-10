@@ -13,25 +13,33 @@
   <div class="kanban-card-priority-border <%= kanban_priority_class(issue.priority) %>"></div>
 
   <div class="kanban-card-body">
-    <div class="kanban-card-title-row">
-      <span class="kanban-card-id">
-        <%= link_to "##{issue.id}", issue_path(issue), class: 'kanban-card-link' %>
-      </span>
-      <% if board.card_fields.include?('assignee') %>
-        <div class="kanban-card-avatar">
-          <%= kanban_card_assignee_avatar(issue.assigned_to) %>
-        </div>
-      <% end %>
+    <%# Top: Issue key %>
+    <div class="kanban-card-id">
+      <%= link_to "##{issue.id}", issue_path(issue), class: 'kanban-card-link' %>
     </div>
 
+    <%# Subject %>
     <div class="kanban-card-subject" title="<%= issue.subject %>">
       <%= issue.subject %>
     </div>
 
+    <%# Meta row: tracker, category badges, due date, priority, etc %>
     <div class="kanban-card-meta">
       <% if board.card_fields.include?('tracker') %>
         <span class="kanban-card-tracker tracker-<%= issue.tracker_id %>">
           <%= issue.tracker.name %>
+        </span>
+      <% end %>
+
+      <% if board.card_fields.include?('category') && issue.category %>
+        <span class="kanban-card-category">
+          <%= issue.category.name %>
+        </span>
+      <% end %>
+
+      <% if board.card_fields.include?('due_date') && issue.due_date %>
+        <span class="kanban-card-due-date <%= kanban_card_due_date_class(issue) %>">
+          &#128197; <%= format_date(issue.due_date) %>
         </span>
       <% end %>
 
@@ -40,12 +48,6 @@
               title="<%= issue.priority.name %>">
           <%= kanban_priority_icon(issue.priority).html_safe %>
           <%= issue.priority.name %>
-        </span>
-      <% end %>
-
-      <% if board.card_fields.include?('due_date') && issue.due_date %>
-        <span class="kanban-card-due-date <%= kanban_card_due_date_class(issue) %>">
-          <%= format_date(issue.due_date) %>
         </span>
       <% end %>
 
@@ -68,12 +70,6 @@
         </span>
       <% end %>
 
-      <% if board.card_fields.include?('category') && issue.category %>
-        <span class="kanban-card-field kanban-card-category">
-          <%= issue.category.name %>
-        </span>
-      <% end %>
-
       <% if board.card_fields.include?('version') && issue.fixed_version %>
         <span class="kanban-card-field kanban-card-version">
           <%= issue.fixed_version.name %>
@@ -81,15 +77,23 @@
       <% end %>
     </div>
 
-    <% children_count = Issue.where(parent_id: issue.id).count %>
-    <% if children_count > 0 %>
-      <% done_count = Issue.where(parent_id: issue.id).where(status_id: IssueStatus.where(is_closed: true).select(:id)).count %>
-      <div class="kanban-card-subtasks">
-        <span class="kanban-subtask-badge">
-          <span class="kanban-subtask-icon">&#9776;</span>
-          <%= done_count %>/<%= children_count %>
-        </span>
+    <%# Footer: subtasks left, assignee right %>
+    <div class="kanban-card-footer">
+      <div class="kanban-card-footer-left">
+        <% children_count = Issue.where(parent_id: issue.id).count %>
+        <% if children_count > 0 %>
+          <% done_count = Issue.where(parent_id: issue.id).where(status_id: IssueStatus.where(is_closed: true).select(:id)).count %>
+          <span class="kanban-subtask-badge">
+            <span class="kanban-subtask-icon">&#9776;</span>
+            <%= done_count %>/<%= children_count %>
+          </span>
+        <% end %>
       </div>
-    <% end %>
+      <% if board.card_fields.include?('assignee') %>
+        <div class="kanban-card-avatar">
+          <%= kanban_card_assignee_avatar(issue.assigned_to) %>
+        </div>
+      <% end %>
+    </div>
   </div>
 </div>

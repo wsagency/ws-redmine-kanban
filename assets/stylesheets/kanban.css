@@ -13,7 +13,7 @@
   --kanban-bg: #f4f5f7;
   --kanban-column-bg: #ebecf0;
   --kanban-card-bg: #ffffff;
-  --kanban-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --kanban-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   --kanban-card-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.15);
   --kanban-border-radius: 3px;
   --kanban-gap: 8px;
@@ -311,8 +311,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   font-size: 10px;
   font-weight: 600;
@@ -328,8 +328,8 @@
 }
 
 .kanban-card-avatar img {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
 }
 
@@ -946,7 +946,7 @@ body[data-theme="dark"] .kanban-column-count {
   display: flex;
   gap: 0;
   padding: 0;
-  border-radius: var(--kanban-border-radius);
+  border-radius: 8px;
   overflow: visible;
   position: relative;
 }
@@ -954,7 +954,7 @@ body[data-theme="dark"] .kanban-column-count {
 .kanban-card-priority-border {
   flex: 0 0 4px;
   min-height: 100%;
-  border-radius: var(--kanban-border-radius) 0 0 var(--kanban-border-radius);
+  border-radius: 8px 0 0 8px;
 }
 
 .kanban-card-priority-border.priority-highest { background: var(--kanban-priority-highest); }
@@ -966,7 +966,7 @@ body[data-theme="dark"] .kanban-column-count {
 .kanban-card-body {
   flex: 1;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 12px;
 }
 
 /* Title row: issue ID left, avatar right */
@@ -994,7 +994,7 @@ body[data-theme="dark"] .kanban-column-count {
 
 /* Full width subject */
 .kanban-card-subject {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--kanban-text-primary);
   line-height: 1.4;
@@ -1010,6 +1010,32 @@ body[data-theme="dark"] .kanban-column-count {
 .kanban-card-subject a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Card footer: issue key left + avatar right */
+.kanban-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--kanban-border-color);
+}
+
+/* Category pill badge */
+.kanban-card-category {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #e8f0fe;
+  color: #1a73e8;
+}
+
+/* Due date icon */
+.kanban-card-due-icon::before {
+  content: '\01F4C5\0020';
 }
 
 /* Meta row with wrapping tags */
@@ -1500,6 +1526,15 @@ body[data-theme="dark"] .kanban-column-count {
   .kanban-card-progress {
     background: rgba(255, 255, 255, 0.08);
   }
+
+  .kanban-card-category {
+    background: rgba(26, 115, 232, 0.15);
+    color: #8ab4f8;
+  }
+
+  .kanban-card-footer {
+    border-top-color: var(--kanban-border-color);
+  }
 }
 
 body.theme-dark .kanban-sidebar-panel,
@@ -1544,6 +1579,17 @@ body[data-theme="dark"] .kanban-card-field {
 body.theme-dark .kanban-card-progress,
 body[data-theme="dark"] .kanban-card-progress {
   background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-dark .kanban-card-category,
+body[data-theme="dark"] .kanban-card-category {
+  background: rgba(26, 115, 232, 0.15);
+  color: #8ab4f8;
+}
+
+body.theme-dark .kanban-card-footer,
+body[data-theme="dark"] .kanban-card-footer {
+  border-top-color: var(--kanban-border-color);
 }
 
 /* --------------------------------------------------------------------------

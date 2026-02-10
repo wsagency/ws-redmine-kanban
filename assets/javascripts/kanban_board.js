@@ -400,29 +400,10 @@
     // Priority border
     var priorityBorder = buildEl('div', { className: 'kanban-card-priority-border ' + pInfo.cls });
 
-    // Title row: issue ID + avatar
-    var titleChildren = [
-      buildEl('span', { className: 'kanban-card-id' }, [
-        buildEl('a', { href: issue.url, className: 'kanban-card-link', textContent: '#' + issue.id })
-      ])
-    ];
-
-    if (issue.assigned_to_name) {
-      var initials = issue.assigned_to_name.split(' ')
-        .map(function (n) { return n.charAt(0); })
-        .join('')
-        .toUpperCase()
-        .substring(0, 2);
-      titleChildren.push(buildEl('div', { className: 'kanban-card-avatar' }, [
-        buildEl('span', {
-          className: 'kanban-avatar',
-          title: issue.assigned_to_name,
-          textContent: initials
-        })
-      ]));
-    }
-
-    var titleRow = buildEl('div', { className: 'kanban-card-title-row' }, titleChildren);
+    // Issue key at top
+    var issueKey = buildEl('div', { className: 'kanban-card-id' }, [
+      buildEl('a', { href: issue.url, className: 'kanban-card-link', textContent: '#' + issue.id })
+    ]);
 
     // Subject
     var subject = buildEl('div', {
@@ -434,37 +415,83 @@
     // Meta row
     var metaChildren = [];
     if (issue.tracker_name) {
-      metaChildren.push(buildEl('span', { className: 'kanban-card-tracker', textContent: issue.tracker_name }));
+      metaChildren.push(buildEl('span', {
+        className: 'kanban-card-tracker tracker-' + (issue.tracker_id || ''),
+        textContent: issue.tracker_name
+      }));
     }
-
+    if (issue.category_name) {
+      metaChildren.push(buildEl('span', { className: 'kanban-card-category', textContent: issue.category_name }));
+    }
     if (issue.due_date) {
       var dueDate = new Date(issue.due_date);
-      var today = new Date();
-      today.setHours(0, 0, 0, 0);
+      var today = new Date(); today.setHours(0, 0, 0, 0);
       var dueClass = 'kanban-card-due-date';
       if (dueDate < today) dueClass += ' due-overdue';
       else if (dueDate.getTime() === today.getTime()) dueClass += ' due-today';
-      metaChildren.push(buildEl('span', { className: dueClass, textContent: issue.due_date }));
+      metaChildren.push(buildEl('span', { className: dueClass, textContent: '\uD83D\uDCC5 ' + issue.due_date }));
     }
-
+    if (issue.priority_name) {
+      metaChildren.push(buildEl('span', {
+        className: 'kanban-card-priority-badge ' + pInfo.cls,
+        title: issue.priority_name,
+        textContent: pInfo.symbol + ' ' + issue.priority_name
+      }));
+    }
+    if (issue.estimated_hours) {
+      metaChildren.push(buildEl('span', {
+        className: 'kanban-card-field',
+        title: 'Estimated',
+        textContent: 'Est: ' + Number(issue.estimated_hours).toFixed(1) + 'h'
+      }));
+    }
+    if (issue.done_ratio && issue.done_ratio > 0) {
+      var progEl = buildEl('span', { className: 'kanban-card-progress', title: issue.done_ratio + '% done' });
+      progEl.appendChild(buildEl('span', { className: 'kanban-card-progress-bar', style: 'width: ' + issue.done_ratio + '%' }));
+      progEl.appendChild(buildEl('span', { className: 'kanban-card-progress-text', textContent: issue.done_ratio + '%' }));
+      metaChildren.push(progEl);
+    }
+    if (issue.fixed_version_name) {
+      metaChildren.push(buildEl('span', { className: 'kanban-card-field kanban-card-version', textContent: issue.fixed_version_name }));
+    }
     var metaRow = buildEl('div', { className: 'kanban-card-meta' }, metaChildren);
 
-    // Card body children
-    var bodyChildren = [titleRow, subject, metaRow];
-
-    // Subtask badge
+    // Footer: subtasks left, avatar right
+    var footerLeftChildren = [];
     if (issue.children_count && issue.children_count > 0) {
       var badgeText = (issue.children_done_count || 0) + '/' + issue.children_count;
-      var subtaskDiv = buildEl('div', { className: 'kanban-card-subtasks' }, [
-        buildEl('span', { className: 'kanban-subtask-badge' }, [
-          buildEl('span', { className: 'kanban-subtask-icon', textContent: '\u2630' }),
-          document.createTextNode(' ' + badgeText)
-        ])
-      ]);
-      bodyChildren.push(subtaskDiv);
+      footerLeftChildren.push(buildEl('span', { className: 'kanban-subtask-badge' }, [
+        buildEl('span', { className: 'kanban-subtask-icon', textContent: '\u2630' }),
+        document.createTextNode(' ' + badgeText)
+      ]));
     }
+    var footerLeft = buildEl('div', { className: 'kanban-card-footer-left' }, footerLeftChildren);
 
-    var body = buildEl('div', { className: 'kanban-card-body' }, bodyChildren);
+    var footerRightChildren = [];
+    if (issue.assigned_to_name) {
+      var initials = issue.assigned_to_name.split(' ')
+        .map(function (n) { return n.charAt(0); })
+        .join('').toUpperCase().substring(0, 2);
+      footerRightChildren.push(buildEl('div', { className: 'kanban-card-avatar' }, [
+        buildEl('span', {
+          className: 'kanban-avatar',
+          title: issue.assigned_to_name,
+          textContent: initials
+        })
+      ]));
+    } else {
+      footerRightChildren.push(buildEl('div', { className: 'kanban-card-avatar' }, [
+        buildEl('span', {
+          className: 'kanban-avatar kanban-avatar-unassigned',
+          textContent: '?'
+        })
+      ]));
+    }
+    var footerRight = buildEl('div', {}, footerRightChildren);
+
+    var footer = buildEl('div', { className: 'kanban-card-footer' }, [footerLeft, footerRight]);
+
+    var body = buildEl('div', { className: 'kanban-card-body' }, [issueKey, subject, metaRow, footer]);
 
     var isSubtask = issue.parent_id && issue.parent_id !== '' && issue.parent_id !== null;
 

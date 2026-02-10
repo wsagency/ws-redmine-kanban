@@ -36,7 +36,7 @@ module KanbanBoardsHelper
 
   def kanban_card_assignee_avatar(user)
     if user
-      avatar(user, size: '24')
+      avatar(user, size: '28')
     else
       content_tag(:span, '?', class: 'kanban-avatar kanban-avatar-unassigned')
     end
