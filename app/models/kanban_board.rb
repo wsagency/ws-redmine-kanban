@@ -53,7 +53,7 @@ class KanbanBoard < ActiveRecord::Base
   # Returns issues for this board grouped by column (status_id).
   def issues_by_column(filters = {})
     scope = project.issues
-                   .includes(:status, :assigned_to, :tracker, :priority, :category, :fixed_version, :children)
+                   .includes(:status, :assigned_to, :tracker, :priority, :category, :fixed_version)
                    .where(status_id: kanban_columns.pluck(:issue_status_id))
 
     scope = apply_filters(scope, filters)

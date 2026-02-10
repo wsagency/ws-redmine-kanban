@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class KanbanBoardsController < ApplicationController
-  accept_api_auth :board_data, :issue_detail, :move_issue, :quick_create, :update_issue
+  accept_api_auth :board_data, :issue_detail, :move_issue, :quick_create, :update_issue,
+                  :add_watcher, :remove_watcher, :add_relation
   before_action :find_project_by_project_id
   before_action :authorize
   before_action :find_board, except: [:create_board]
@@ -93,9 +94,50 @@ class KanbanBoardsController < ApplicationController
   end
 
   def issue_detail
-    @issue = @project.issues.includes(:status, :assigned_to, :tracker, :priority, :category, :fixed_version, :author).find(params[:issue_id])
-    children = Issue.where(parent_id: @issue.id).includes(:status, :priority, :assigned_to, :tracker).to_a
-    journals = @issue.journals.includes(:user, :details).reorder(created_on: :desc).limit(10).to_a
+    @issue = @project.issues.includes(
+      :status, :assigned_to, :tracker, :priority, :category,
+      :fixed_version, :author, :watchers
+    ).find(params[:issue_id])
+
+    children = Issue.where(parent_id: @issue.id)
+                    .includes(:status, :priority, :assigned_to, :tracker).to_a
+    journals = @issue.journals.includes(:user, :details)
+                     .reorder(created_on: :desc).limit(20).to_a
+    relations = @issue.relations.includes(:issue_from, :issue_to).to_a
+    attachments = @issue.attachments.to_a
+    watchers = @issue.watcher_users.to_a
+
+    custom_field_values = @issue.custom_field_values.map do |cfv|
+      cf = cfv.custom_field
+      {
+        id: cf.id,
+        name: cf.name,
+        value: cfv.value,
+        field_format: cf.field_format,
+        possible_values: cf.possible_values || [],
+        is_required: cf.is_required,
+        multiple: cf.multiple?
+      }
+    end
+
+    available_custom_fields = @project.all_issue_custom_fields.map do |cf|
+      {
+        id: cf.id,
+        name: cf.name,
+        field_format: cf.field_format,
+        possible_values: cf.possible_values || [],
+        is_required: cf.is_required,
+        multiple: cf.multiple?,
+        default_value: cf.default_value
+      }
+    end
+
+    time_activities = TimeEntryActivity.active.map { |a| { id: a.id, name: a.name } }
+
+    can_edit = User.current.allowed_to?(:edit_issues, @project)
+    can_log_time = User.current.allowed_to?(:log_time, @project)
+    can_add_watchers = User.current.allowed_to?(:add_issue_watchers, @project)
+    can_delete_watchers = User.current.allowed_to?(:delete_issue_watchers, @project)
 
     render json: {
       id: @issue.id,
@@ -107,6 +149,7 @@ class KanbanBoardsController < ApplicationController
       tracker_name: @issue.tracker.name,
       priority_id: @issue.priority_id,
       priority_name: @issue.priority.name,
+      priority_position: @issue.priority.position,
       assigned_to_id: @issue.assigned_to_id,
       assigned_to_name: @issue.assigned_to&.name,
       category_id: @issue.category_id,
@@ -114,13 +157,22 @@ class KanbanBoardsController < ApplicationController
       fixed_version_id: @issue.fixed_version_id,
       fixed_version_name: @issue.fixed_version&.name,
       author_name: @issue.author&.name,
+      start_date: @issue.start_date&.iso8601,
       due_date: @issue.due_date&.iso8601,
       estimated_hours: @issue.estimated_hours,
       spent_hours: @issue.spent_hours,
       done_ratio: @issue.done_ratio,
+      parent_id: @issue.parent_id,
+      parent_subject: @issue.parent&.subject,
       created_on: @issue.created_on&.iso8601,
       updated_on: @issue.updated_on&.iso8601,
       url: issue_path(@issue),
+      can_edit: can_edit,
+      can_log_time: can_log_time,
+      can_add_watchers: can_add_watchers,
+      can_delete_watchers: can_delete_watchers,
+      custom_field_values: custom_field_values,
+      available_custom_fields: available_custom_fields,
       children: children.map { |c|
         {
           id: c.id,
@@ -131,6 +183,29 @@ class KanbanBoardsController < ApplicationController
           assigned_to_name: c.assigned_to&.name,
           done_ratio: c.done_ratio,
           closed: c.closed?
+        }
+      },
+      relations: relations.map { |r|
+        other = r.other_issue(@issue)
+        {
+          id: r.id,
+          relation_type: r.relation_type,
+          issue_id: other.id,
+          issue_subject: other.subject,
+          issue_status: other.status.name,
+          issue_closed: other.closed?
+        }
+      },
+      watchers: watchers.map { |w| { id: w.id, name: w.name } },
+      attachments: attachments.map { |a|
+        {
+          id: a.id,
+          filename: a.filename,
+          filesize: a.filesize,
+          content_type: a.content_type,
+          author_name: a.author&.name,
+          created_on: a.created_on&.iso8601,
+          url: download_named_attachment_path(a, a.filename)
         }
       },
       journals: journals.map { |j|
@@ -149,9 +224,15 @@ class KanbanBoardsController < ApplicationController
           }
         }
       },
+      time_entries_total: @issue.spent_hours,
+      time_activities: time_activities,
       available_statuses: @issue.new_statuses_allowed_to(User.current).map { |s| { id: s.id, name: s.name } },
       available_priorities: IssuePriority.active.map { |p| { id: p.id, name: p.name } },
-      available_assignees: @project.assignable_users.map { |u| { id: u.id, name: u.name } }
+      available_assignees: @project.assignable_users.map { |u| { id: u.id, name: u.name } },
+      available_trackers: @project.trackers.map { |t| { id: t.id, name: t.name } },
+      available_categories: @project.issue_categories.map { |c| { id: c.id, name: c.name } },
+      available_versions: @project.shared_versions.open.map { |v| { id: v.id, name: v.name } },
+      available_watchers: @project.users.map { |u| { id: u.id, name: u.name } }
     }
   end
 
@@ -159,17 +240,101 @@ class KanbanBoardsController < ApplicationController
     issue = @project.issues.find(params[:issue_id])
     issue.init_journal(User.current)
 
+    # Core fields
     issue.subject = params[:subject] if params[:subject].present?
     issue.status_id = params[:status_id] if params[:status_id].present?
     issue.priority_id = params[:priority_id] if params[:priority_id].present?
+    issue.tracker_id = params[:tracker_id] if params[:tracker_id].present?
+    issue.category_id = params[:category_id] if params.key?(:category_id)
+    issue.fixed_version_id = params[:fixed_version_id] if params.key?(:fixed_version_id)
+    issue.start_date = params[:start_date] if params.key?(:start_date)
+    issue.due_date = params[:due_date] if params.key?(:due_date)
+    issue.estimated_hours = params[:estimated_hours] if params.key?(:estimated_hours)
+    issue.done_ratio = params[:done_ratio] if params.key?(:done_ratio)
+    issue.description = params[:description] if params.key?(:description)
     if params.key?(:assigned_to_id)
       issue.assigned_to_id = params[:assigned_to_id].presence
     end
+    if params.key?(:parent_issue_id)
+      issue.parent_issue_id = params[:parent_issue_id].presence
+    end
+
+    # Custom fields
+    if params[:custom_field_values].present?
+      issue.custom_field_values = params[:custom_field_values].to_unsafe_h
+    end
+
+    # Journal notes
+    if params[:notes].present? && issue.current_journal
+      issue.current_journal.notes = params[:notes]
+    end
 
     if issue.save
-      render json: { success: true, message: l(:notice_kanban_issue_updated) }
+      # Log time if provided
+      if params[:time_entry].present? && User.current.allowed_to?(:log_time, @project)
+        te = TimeEntry.new(
+          project: @project,
+          issue: issue,
+          user: User.current,
+          hours: params[:time_entry][:hours],
+          activity_id: params[:time_entry][:activity_id],
+          comments: params[:time_entry][:comments].to_s,
+          spent_on: Date.today
+        )
+        te.save
+      end
+
+      render json: {
+        success: true,
+        message: l(:notice_kanban_issue_updated),
+        issue: issue_to_json(issue.reload)
+      }
     else
       render json: { success: false, error: issue.errors.full_messages.join(', ') }, status: :unprocessable_entity
+    end
+  end
+
+  def add_watcher
+    issue = @project.issues.find(params[:issue_id])
+    user = User.find(params[:user_id])
+    can_add = issue.respond_to?(:addable_watcher_users) ? issue.addable_watcher_users.include?(user) : true
+    if can_add
+      issue.add_watcher(user)
+      render json: { success: true, watcher: { id: user.id, name: user.name } }
+    else
+      render json: { success: false, error: 'User cannot be added as watcher.' }, status: :unprocessable_entity
+    end
+  end
+
+  def remove_watcher
+    issue = @project.issues.find(params[:issue_id])
+    user = User.find(params[:user_id])
+    issue.remove_watcher(user)
+    render json: { success: true }
+  end
+
+  def add_relation
+    issue_from = @project.issues.find(params[:issue_id])
+    relation = IssueRelation.new(
+      issue_from: issue_from,
+      issue_to_id: params[:related_issue_id],
+      relation_type: params[:relation_type]
+    )
+    if relation.save
+      other = relation.other_issue(issue_from)
+      render json: {
+        success: true,
+        relation: {
+          id: relation.id,
+          relation_type: relation.relation_type,
+          issue_id: other.id,
+          issue_subject: other.subject,
+          issue_status: other.status.name,
+          issue_closed: other.closed?
+        }
+      }
+    else
+      render json: { success: false, error: relation.errors.full_messages.join(', ') }, status: :unprocessable_entity
     end
   end
 
@@ -184,10 +349,15 @@ class KanbanBoardsController < ApplicationController
       settings['swimlane_by'] = params[:board][:swimlane_by] if params[:board][:swimlane_by].present?
       settings['card_fields'] = params[:board][:card_fields] if params[:board][:card_fields].present?
       settings['hide_subtasks'] = params[:board][:hide_subtasks] == '1'
+      settings['board_name'] = params[:board][:board_name] if params[:board][:board_name].present?
+      settings['default_sort'] = params[:board][:default_sort] if params[:board][:default_sort].present?
       @board.settings = settings
+      @board.name = params[:board][:board_name] if params[:board][:board_name].present?
     end
 
     update_columns_from_params if params[:columns].present?
+    add_column_from_params if params[:add_column].present?
+    remove_column_from_params if params[:remove_column].present?
 
     if @board.save
       flash[:notice] = l(:notice_kanban_settings_saved)
@@ -259,7 +429,9 @@ class KanbanBoardsController < ApplicationController
       assigned_to_name: issue.assigned_to&.name,
       due_date: issue.due_date&.iso8601,
       category_id: issue.category_id,
+      category_name: issue.category&.name,
       fixed_version_id: issue.fixed_version_id,
+      fixed_version_name: issue.fixed_version&.name,
       url: issue_path(issue),
       parent_id: issue.parent_id,
       is_subtask: issue.parent_id.present?,
@@ -267,9 +439,7 @@ class KanbanBoardsController < ApplicationController
       children_done_count: Issue.where(parent_id: issue.id).where(status_id: IssueStatus.where(is_closed: true).select(:id)).count,
       estimated_hours: issue.estimated_hours,
       spent_hours: issue.spent_hours,
-      done_ratio: issue.done_ratio,
-      category_name: issue.category&.name,
-      fixed_version_name: issue.fixed_version&.name
+      done_ratio: issue.done_ratio
     }
   end
 
@@ -283,5 +453,23 @@ class KanbanBoardsController < ApplicationController
         @board.errors.add(:base, column.errors.full_messages.join(', '))
       end
     end
+  end
+
+  def add_column_from_params
+    status_id = params[:add_column][:status_id]
+    return if status_id.blank?
+    return if @board.kanban_columns.exists?(issue_status_id: status_id)
+
+    max_pos = @board.kanban_columns.maximum(:position) || 0
+    @board.kanban_columns.create(
+      issue_status_id: status_id,
+      position: max_pos + 1
+    )
+  end
+
+  def remove_column_from_params
+    column_id = params[:remove_column][:id]
+    return if column_id.blank?
+    @board.kanban_columns.find_by(id: column_id)&.destroy
   end
 end

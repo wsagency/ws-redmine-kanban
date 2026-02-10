@@ -6,6 +6,26 @@
 
 <%= form_tag(update_settings_project_kanban_path(@project), method: :patch) do %>
 
+  <%# Board Settings %>
+  <fieldset class="kanban-settings-section">
+    <legend>Board</legend>
+    <p>
+      <label for="board_name">Board Name</label>
+      <input type="text" name="board[board_name]" id="board_name"
+             value="<%= @board.name %>" size="40">
+    </p>
+    <p>
+      <label for="board_default_sort">Default Sort Order</label>
+      <select name="board[default_sort]" id="board_default_sort">
+        <% sort_val = (@board.settings || {}).fetch('default_sort', 'priority') %>
+        <option value="priority" <%= 'selected' if sort_val == 'priority' %>>Priority</option>
+        <option value="due_date" <%= 'selected' if sort_val == 'due_date' %>>Due Date</option>
+        <option value="updated_on" <%= 'selected' if sort_val == 'updated_on' %>>Recently Updated</option>
+        <option value="created_on" <%= 'selected' if sort_val == 'created_on' %>>Created Date</option>
+      </select>
+    </p>
+  </fieldset>
+
   <%# Column Management %>
   <fieldset class="kanban-settings-section">
     <legend><%= l(:label_kanban_columns) %></legend>
@@ -15,6 +35,7 @@
           <th><%= l(:field_status) %></th>
           <th><%= l(:field_position) %></th>
           <th><%= l(:label_kanban_wip_limit) %></th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody id="kanban-columns-sortable">
@@ -33,10 +54,33 @@
                      min="1" placeholder="<%= l(:label_kanban_no_limit) %>"
                      class="kanban-wip-input" size="5">
             </td>
+            <td>
+              <button type="submit" name="remove_column[id]" value="<%= column.id %>"
+                      class="kanban-settings-remove-btn" title="Remove column"
+                      onclick="return confirm('Remove this column? Issues will remain but won\'t show on board.');">
+                &times;
+              </button>
+            </td>
           </tr>
         <% end %>
       </tbody>
     </table>
+
+    <%# Add Column %>
+    <% existing_status_ids = @columns.map(&:issue_status_id) %>
+    <% available_to_add = @available_statuses.reject { |s| existing_status_ids.include?(s.id) } %>
+    <% if available_to_add.any? %>
+      <div class="kanban-settings-add-column">
+        <label>Add column:</label>
+        <select name="add_column[status_id]">
+          <option value="">-- Select status --</option>
+          <% available_to_add.each do |status| %>
+            <option value="<%= status.id %>"><%= status.name %></option>
+          <% end %>
+        </select>
+        <button type="submit" class="kanban-settings-add-btn">Add Column</button>
+      </div>
+    <% end %>
   </fieldset>
 
   <%# Swimlane Configuration %>

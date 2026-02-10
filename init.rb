@@ -12,7 +12,7 @@ Redmine::Plugin.register :redmine_agile_kanban do
   description 'A modern, Jira-inspired Agile/Kanban board plugin for Redmine. ' \
               'Provides visual project management with drag-and-drop Kanban boards, ' \
               'WIP limits, swimlanes, and agile workflows.'
-  version '1.0.0'
+  version '2.0.0'
   url 'https://github.com/redmine-agile-kanban/redmine_agile_kanban'
 
   requires_redmine version_or_higher: '5.0'
@@ -27,7 +27,8 @@ Redmine::Plugin.register :redmine_agile_kanban do
     }
 
     permission :move_kanban_issues, {
-      kanban_boards: [:move_issue, :quick_create, :update_issue]
+      kanban_boards: [:move_issue, :quick_create, :update_issue,
+                      :add_watcher, :remove_watcher, :add_relation]
     }
   end
 

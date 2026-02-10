@@ -63,6 +63,12 @@
              placeholder="<%= l(:label_kanban_filter_search) %>"
              value="<%= h(params[:search]) %>"
              class="kanban-filter-search">
+
+      <% if User.current.allowed_to?(:manage_kanban_board, @project) %>
+        <a href="<%= settings_project_kanban_path(@project) %>" class="kanban-settings-gear" title="<%= l(:label_kanban_settings) %>">
+          &#9881;
+        </a>
+      <% end %>
     </div>
   </div>
 
@@ -75,6 +81,9 @@
        data-board-data-url="<%= board_data_project_kanban_path(@project, format: :json) %>"
        data-issue-detail-url="<%= issue_detail_project_kanban_path(@project) %>"
        data-update-issue-url="<%= update_issue_project_kanban_path(@project) %>"
+       data-add-watcher-url="<%= add_watcher_project_kanban_path(@project) %>"
+       data-remove-watcher-url="<%= remove_watcher_project_kanban_path(@project) %>"
+       data-add-relation-url="<%= add_relation_project_kanban_path(@project) %>"
        data-hide-subtasks="<%= @board.hide_subtasks_default %>"
        data-current-user-id="<%= User.current.id %>">
     <% @columns.each do |column| %>

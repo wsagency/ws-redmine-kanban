@@ -333,7 +333,7 @@ class KanbanBoardsControllerTest < ActionController::TestCase
       board: { swimlane_by: 'tracker' }
     }
 
-    assert_redirected_to project_kanban_settings_path(@project)
+    assert_redirected_to settings_project_kanban_path(@project)
     assert flash[:notice].present?
   end
 

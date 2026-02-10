@@ -1546,12 +1546,486 @@ body[data-theme="dark"] .kanban-card-progress {
   background: rgba(255, 255, 255, 0.08);
 }
 
+/* --------------------------------------------------------------------------
+   V6: Settings gear icon in filter bar
+   -------------------------------------------------------------------------- */
+
+.kanban-settings-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+  color: var(--kanban-text-secondary);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.kanban-settings-gear:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--kanban-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   V6: Modal — input fields, textareas, buttons
+   -------------------------------------------------------------------------- */
+
+.kanban-sidebar-input {
+  font-size: 13px;
+  padding: 3px 6px;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: 3px;
+  background: var(--kanban-card-bg, #fff);
+  color: var(--kanban-text-primary);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.kanban-sidebar-input:focus {
+  outline: none;
+  border-color: #4c9aff;
+  box-shadow: var(--kanban-focus-ring);
+}
+
+.kanban-sidebar-textarea {
+  width: 100%;
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: 3px;
+  background: var(--kanban-card-bg, #fff);
+  color: var(--kanban-text-primary);
+  resize: vertical;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.kanban-sidebar-textarea:focus {
+  outline: none;
+  border-color: #4c9aff;
+  box-shadow: var(--kanban-focus-ring);
+}
+
+.kanban-sidebar-btn {
+  display: inline-block;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--kanban-text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  margin-top: 6px;
+  margin-right: 6px;
+}
+
+.kanban-sidebar-btn:hover {
+  background: #f0f1f4;
+}
+
+.kanban-sidebar-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kanban-sidebar-btn-primary {
+  background: #0052cc;
+  color: #fff;
+  border-color: #0052cc;
+}
+
+.kanban-sidebar-btn-primary:hover {
+  background: #0065ff;
+  border-color: #0065ff;
+}
+
+/* Editable description hint */
+.kanban-sidebar-editable {
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 4px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.kanban-sidebar-editable:hover {
+  border-color: var(--kanban-border-color);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.kanban-sidebar-desc-edit {
+  min-height: 120px;
+}
+
+.kanban-sidebar-desc-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* Custom field inputs */
+.kanban-sidebar-cf-input {
+  font-size: 13px;
+  padding: 2px 6px;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: 3px;
+  background: var(--kanban-card-bg, #fff);
+  color: var(--kanban-text-primary);
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   V6: Modal — related issues
+   -------------------------------------------------------------------------- */
+
+.kanban-sidebar-relation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.kanban-sidebar-relation:last-child {
+  border-bottom: none;
+}
+
+.kanban-sidebar-relation-type {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #dfe1e6;
+  color: var(--kanban-text-secondary);
+  white-space: nowrap;
+}
+
+.kanban-sidebar-relation-issue {
+  flex: 1;
+  color: var(--kanban-text-primary);
+}
+
+.kanban-sidebar-relation.closed .kanban-sidebar-relation-issue {
+  text-decoration: line-through;
+  color: var(--kanban-text-muted);
+}
+
+.kanban-sidebar-relation-status {
+  font-size: 10px;
+  color: var(--kanban-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   V6: Modal — watchers
+   -------------------------------------------------------------------------- */
+
+.kanban-sidebar-watcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 2px 8px;
+  margin: 2px 4px 2px 0;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  color: var(--kanban-text-primary);
+}
+
+.kanban-sidebar-watcher-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--kanban-text-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+}
+
+.kanban-sidebar-watcher-remove:hover {
+  color: var(--kanban-priority-highest);
+  background: rgba(205, 19, 22, 0.1);
+}
+
+.kanban-sidebar-watcher-add {
+  margin-top: 8px;
+}
+
+.kanban-sidebar-watcher-add select {
+  font-size: 12px;
+  padding: 3px 6px;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   V6: Modal — attachments
+   -------------------------------------------------------------------------- */
+
+.kanban-sidebar-attachment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.kanban-sidebar-attachment:last-child {
+  border-bottom: none;
+}
+
+.kanban-sidebar-attachment-link {
+  flex: 1;
+  color: var(--kanban-link-color);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.kanban-sidebar-attachment-link:hover {
+  text-decoration: underline;
+}
+
+.kanban-sidebar-attachment-size {
+  font-size: 10px;
+  color: var(--kanban-text-muted);
+  white-space: nowrap;
+}
+
+.kanban-sidebar-attachment-author {
+  font-size: 10px;
+  color: var(--kanban-text-muted);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   V6: Modal — log time
+   -------------------------------------------------------------------------- */
+
+.kanban-sidebar-log-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kanban-sidebar-log-time input[type="number"] {
+  width: 70px;
+}
+
+.kanban-sidebar-log-time input[type="text"] {
+  flex: 1;
+  min-width: 100px;
+}
+
+.kanban-sidebar-log-time select {
+  font-size: 12px;
+  padding: 3px 6px;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   V6: Settings page enhancements
+   -------------------------------------------------------------------------- */
+
+.kanban-settings-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+  color: var(--kanban-text-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.kanban-settings-remove-btn:hover {
+  color: var(--kanban-priority-highest);
+  background: rgba(205, 19, 22, 0.08);
+  border-color: rgba(205, 19, 22, 0.2);
+}
+
+.kanban-settings-add-column {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--kanban-border-color);
+}
+
+.kanban-settings-add-column label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kanban-text-secondary);
+  white-space: nowrap;
+}
+
+.kanban-settings-add-column select {
+  font-size: 13px;
+  padding: 4px 8px;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: 3px;
+}
+
+.kanban-settings-add-btn {
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: #0052cc;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kanban-settings-add-btn:hover {
+  background: #0065ff;
+}
+
+/* --------------------------------------------------------------------------
+   V6: Dark mode additions for new elements
+   -------------------------------------------------------------------------- */
+
+@media (prefers-color-scheme: dark) {
+  .kanban-sidebar-input,
+  .kanban-sidebar-textarea,
+  .kanban-sidebar-cf-input {
+    background: #1b2638;
+    color: #dfe1e6;
+    border-color: #3b475c;
+  }
+
+  .kanban-sidebar-btn {
+    background: #253044;
+    color: #a5adba;
+    border-color: #3b475c;
+  }
+
+  .kanban-sidebar-btn-primary {
+    background: #0052cc;
+    color: #fff;
+    border-color: #0052cc;
+  }
+
+  .kanban-sidebar-watcher {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .kanban-sidebar-relation-type {
+    background: #3b475c;
+    color: #a5adba;
+  }
+
+  .kanban-sidebar-editable:hover {
+    border-color: #3b475c;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .kanban-settings-gear:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .kanban-sidebar-log-time select,
+  .kanban-sidebar-watcher-add select,
+  .kanban-settings-add-column select {
+    background: #1b2638;
+    color: #dfe1e6;
+    border-color: #3b475c;
+  }
+}
+
+body.theme-dark .kanban-sidebar-input,
+body.theme-dark .kanban-sidebar-textarea,
+body.theme-dark .kanban-sidebar-cf-input,
+body[data-theme="dark"] .kanban-sidebar-input,
+body[data-theme="dark"] .kanban-sidebar-textarea,
+body[data-theme="dark"] .kanban-sidebar-cf-input {
+  background: #1b2638;
+  color: #dfe1e6;
+  border-color: #3b475c;
+}
+
+body.theme-dark .kanban-sidebar-btn,
+body[data-theme="dark"] .kanban-sidebar-btn {
+  background: #253044;
+  color: #a5adba;
+  border-color: #3b475c;
+}
+
+body.theme-dark .kanban-sidebar-btn-primary,
+body[data-theme="dark"] .kanban-sidebar-btn-primary {
+  background: #0052cc;
+  color: #fff;
+  border-color: #0052cc;
+}
+
+body.theme-dark .kanban-sidebar-watcher,
+body[data-theme="dark"] .kanban-sidebar-watcher {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body.theme-dark .kanban-sidebar-relation-type,
+body[data-theme="dark"] .kanban-sidebar-relation-type {
+  background: #3b475c;
+  color: #a5adba;
+}
+
+body.theme-dark .kanban-sidebar-editable:hover,
+body[data-theme="dark"] .kanban-sidebar-editable:hover {
+  border-color: #3b475c;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+body.theme-dark .kanban-settings-gear:hover,
+body[data-theme="dark"] .kanban-settings-gear:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-dark .kanban-sidebar-log-time select,
+body.theme-dark .kanban-sidebar-watcher-add select,
+body.theme-dark .kanban-settings-add-column select,
+body[data-theme="dark"] .kanban-sidebar-log-time select,
+body[data-theme="dark"] .kanban-sidebar-watcher-add select,
+body[data-theme="dark"] .kanban-settings-add-column select {
+  background: #1b2638;
+  color: #dfe1e6;
+  border-color: #3b475c;
+}
+
 /* Sidebar responsive */
 @media (max-width: 768px) {
   .kanban-sidebar-panel {
     width: 100%;
     min-width: auto;
     max-width: none;
+  }
+
+  .kanban-sidebar-log-time {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kanban-sidebar-log-time input[type="number"] {
+    width: 100%;
   }
 }
 
