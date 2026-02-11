@@ -105,7 +105,8 @@ class KanbanBoardsController < ApplicationController
                     .includes(:status, :priority, :assigned_to, :tracker).to_a
     journals = @issue.journals.includes(:user, :details)
                      .reorder(created_on: :desc).limit(20).to_a
-    relations = @issue.relations.includes(:issue_from, :issue_to).to_a
+    relations = IssueRelation.where('issue_from_id = ? OR issue_to_id = ?', @issue.id, @issue.id)
+                             .includes(:issue_from, :issue_to).to_a
     attachments = @issue.attachments.to_a
     watchers = @issue.watcher_users.to_a
 
