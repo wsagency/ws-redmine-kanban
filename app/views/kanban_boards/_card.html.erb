@@ -13,6 +13,14 @@
   <div class="kanban-card-priority-border <%= kanban_priority_class(issue.priority) %>"></div>
 
   <div class="kanban-card-body">
+    <% if issue.parent_id.present? && board.show_parent_task %>
+      <div class="kanban-card-parent-ref">
+        <span class="kanban-card-parent-arrow">&crarr;</span>
+        <%= link_to "##{issue.parent_id}", issue_path(issue.parent_id), class: 'kanban-card-parent-link', target: '_blank', title: (Issue.find_by(id: issue.parent_id)&.subject || '') %>
+        <span class="kanban-card-parent-subject"><%= truncate(Issue.find_by(id: issue.parent_id)&.subject.to_s, length: 30) %></span>
+      </div>
+    <% end %>
+
     <%# Top: Issue key %>
     <div class="kanban-card-id">
       <%= link_to "##{issue.id}", issue_path(issue), class: 'kanban-card-link' %>

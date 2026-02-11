@@ -784,158 +784,153 @@
 }
 
 /* --------------------------------------------------------------------------
-   Dark mode - prefers-color-scheme
+   Dark mode - comprehensive fix (V11)
+   Uses prefers-color-scheme AND Redmine body class detection.
+   Dark palette: GitHub-dark inspired (#22272e bg, #2d333b card, #e6edf3 text)
    -------------------------------------------------------------------------- */
 
+/* Dark theme variable mixin — applied via both detection methods */
 @media (prefers-color-scheme: dark) {
   .kanban-board {
-    --kanban-bg: #1b2638;
-    --kanban-column-bg: #253044;
-    --kanban-card-bg: #2c3e54;
-    --kanban-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    --kanban-card-shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.4);
-    --kanban-text-primary: #dfe1e6;
-    --kanban-text-secondary: #a5adba;
-    --kanban-text-muted: #6b778c;
-    --kanban-link-color: #4c9aff;
-    --kanban-border-color: #3b475c;
+    --kanban-bg: #22272e;
+    --kanban-column-bg: #2d333b;
+    --kanban-card-bg: #2d333b;
+    --kanban-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --kanban-card-shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.5);
+    --kanban-text-primary: #e6edf3;
+    --kanban-text-secondary: #8b949e;
+    --kanban-text-muted: #8b949e;
+    --kanban-link-color: #539bf5;
+    --kanban-border-color: #444c56;
     --kanban-wip-warning: #4a3f1f;
     --kanban-wip-warning-border: #a68b00;
     --kanban-wip-exceeded: #4a1f1f;
     --kanban-wip-exceeded-border: #bf4040;
   }
-
-  .kanban-filters {
-    background: #253044;
-    border-bottom-color: #3b475c;
-  }
-
-  .kanban-filter-group select,
-  .kanban-filter-group input[type="text"] {
-    background: #1b2638;
-    color: #dfe1e6;
-    border-color: #3b475c;
-  }
-
-  .kanban-my-issues-toggle {
-    background: #1b2638;
-    color: #a5adba;
-    border-color: #3b475c;
-  }
-
-  .kanban-my-issues-toggle.active {
-    background: #1a3a5c;
-    border-color: #4c9aff;
-    color: #4c9aff;
-  }
-
-  .kanban-card-tracker {
-    background: #3b475c;
-    color: #a5adba;
-  }
-
-  .kanban-quick-add-input {
-    background: #1b2638;
-    color: #dfe1e6;
-    border-color: #4c9aff;
-  }
-
-  .kanban-ghost {
-    background: #3b475c;
-    border-color: #6b778c;
-  }
-
-  .kanban-swimlane-header {
-    background: rgba(255, 255, 255, 0.05);
-  }
-
-  .kanban-swimlane-header:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .kanban-column-count {
-    background: rgba(255, 255, 255, 0.08);
-  }
 }
-
-/* --------------------------------------------------------------------------
-   Dark mode - Redmine body class support
-   -------------------------------------------------------------------------- */
 
 body.theme-dark .kanban-board,
 body[data-theme="dark"] .kanban-board {
-  --kanban-bg: #1b2638;
-  --kanban-column-bg: #253044;
-  --kanban-card-bg: #2c3e54;
-  --kanban-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --kanban-card-shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.4);
-  --kanban-text-primary: #dfe1e6;
-  --kanban-text-secondary: #a5adba;
-  --kanban-text-muted: #6b778c;
-  --kanban-link-color: #4c9aff;
-  --kanban-border-color: #3b475c;
+  --kanban-bg: #22272e;
+  --kanban-column-bg: #2d333b;
+  --kanban-card-bg: #2d333b;
+  --kanban-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --kanban-card-shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.5);
+  --kanban-text-primary: #e6edf3;
+  --kanban-text-secondary: #8b949e;
+  --kanban-text-muted: #8b949e;
+  --kanban-link-color: #539bf5;
+  --kanban-border-color: #444c56;
   --kanban-wip-warning: #4a3f1f;
   --kanban-wip-warning-border: #a68b00;
   --kanban-wip-exceeded: #4a1f1f;
   --kanban-wip-exceeded-border: #bf4040;
 }
 
-body.theme-dark .kanban-filters,
-body[data-theme="dark"] .kanban-filters {
-  background: #253044;
-  border-bottom-color: #3b475c;
+/* --- Dark: filter bar --- */
+@media (prefers-color-scheme: dark) {
+  .kanban-filters { background: #2d333b; border-bottom-color: #444c56; }
+  .kanban-filter-group select,
+  .kanban-filter-group input[type="text"] { background: #22272e; color: #e6edf3; border-color: #444c56; }
+  .kanban-filter-search { background: #22272e; color: #e6edf3; border-color: #444c56; }
+  .kanban-my-issues-toggle { background: #22272e; color: #8b949e; border-color: #444c56; }
+  .kanban-my-issues-toggle:hover { background: #373e47; }
+  .kanban-my-issues-toggle.active { background: #1a3a5c; border-color: #539bf5; color: #539bf5; }
+  .kanban-toggle-label { color: #8b949e; }
 }
+
+body.theme-dark .kanban-filters,
+body[data-theme="dark"] .kanban-filters { background: #2d333b; border-bottom-color: #444c56; }
 
 body.theme-dark .kanban-filter-group select,
 body.theme-dark .kanban-filter-group input[type="text"],
+body.theme-dark .kanban-filter-search,
 body[data-theme="dark"] .kanban-filter-group select,
-body[data-theme="dark"] .kanban-filter-group input[type="text"] {
-  background: #1b2638;
-  color: #dfe1e6;
-  border-color: #3b475c;
-}
+body[data-theme="dark"] .kanban-filter-group input[type="text"],
+body[data-theme="dark"] .kanban-filter-search { background: #22272e; color: #e6edf3; border-color: #444c56; }
 
 body.theme-dark .kanban-my-issues-toggle,
-body[data-theme="dark"] .kanban-my-issues-toggle {
-  background: #1b2638;
-  color: #a5adba;
-  border-color: #3b475c;
-}
+body[data-theme="dark"] .kanban-my-issues-toggle { background: #22272e; color: #8b949e; border-color: #444c56; }
+
+body.theme-dark .kanban-my-issues-toggle:hover,
+body[data-theme="dark"] .kanban-my-issues-toggle:hover { background: #373e47; }
 
 body.theme-dark .kanban-my-issues-toggle.active,
-body[data-theme="dark"] .kanban-my-issues-toggle.active {
-  background: #1a3a5c;
-  border-color: #4c9aff;
-  color: #4c9aff;
+body[data-theme="dark"] .kanban-my-issues-toggle.active { background: #1a3a5c; border-color: #539bf5; color: #539bf5; }
+
+body.theme-dark .kanban-toggle-label,
+body[data-theme="dark"] .kanban-toggle-label { color: #8b949e; }
+
+/* --- Dark: card elements --- */
+@media (prefers-color-scheme: dark) {
+  .kanban-card-tracker { background: #444c56; color: #e6edf3; }
+  .kanban-card-category { background: rgba(83, 155, 245, 0.15); color: #8ab4f8; }
+  .kanban-card-priority-badge { background: rgba(255, 255, 255, 0.08); }
+  .kanban-card-due-date { background: rgba(255, 255, 255, 0.06); }
+  .kanban-card-field { background: rgba(255, 255, 255, 0.06); }
+  .kanban-card-progress { background: rgba(255, 255, 255, 0.08); }
+  .kanban-card-footer { border-top-color: #444c56; }
+  .kanban-column-count { background: rgba(255, 255, 255, 0.08); color: #8b949e; }
+  .kanban-column-name { color: #8b949e; }
+  .kanban-quick-add-input { background: #22272e; color: #e6edf3; border-color: #539bf5; }
+  .kanban-quick-add-btn { color: #8b949e; }
+  .kanban-quick-add-btn:hover { background: rgba(255, 255, 255, 0.06); color: #e6edf3; }
+  .kanban-ghost { background: #373e47; border-color: #636e7b; }
+  .kanban-swimlane-header { background: rgba(255, 255, 255, 0.05); color: #8b949e; }
+  .kanban-swimlane-header:hover { background: rgba(255, 255, 255, 0.08); }
+  .kanban-card.kanban-subtask { border-left-color: #444c56; }
+  .kanban-card.kanban-subtask > .kanban-card-body > .kanban-card-id::before { color: #8b949e; }
+  .kanban-settings-gear { color: #8b949e; }
+  .kanban-settings-gear:hover { background: rgba(255, 255, 255, 0.08); color: #e6edf3; }
 }
 
 body.theme-dark .kanban-card-tracker,
-body[data-theme="dark"] .kanban-card-tracker {
-  background: #3b475c;
-  color: #a5adba;
-}
+body[data-theme="dark"] .kanban-card-tracker { background: #444c56; color: #e6edf3; }
 
-body.theme-dark .kanban-quick-add-input,
-body[data-theme="dark"] .kanban-quick-add-input {
-  background: #1b2638;
-  color: #dfe1e6;
-}
+body.theme-dark .kanban-card-category,
+body[data-theme="dark"] .kanban-card-category { background: rgba(83, 155, 245, 0.15); color: #8ab4f8; }
 
-body.theme-dark .kanban-ghost,
-body[data-theme="dark"] .kanban-ghost {
-  background: #3b475c;
-  border-color: #6b778c;
-}
+body.theme-dark .kanban-card-priority-badge,
+body[data-theme="dark"] .kanban-card-priority-badge { background: rgba(255, 255, 255, 0.08); }
 
-body.theme-dark .kanban-swimlane-header,
-body[data-theme="dark"] .kanban-swimlane-header {
-  background: rgba(255, 255, 255, 0.05);
-}
+body.theme-dark .kanban-card-due-date,
+body[data-theme="dark"] .kanban-card-due-date { background: rgba(255, 255, 255, 0.06); }
+
+body.theme-dark .kanban-card-field,
+body[data-theme="dark"] .kanban-card-field { background: rgba(255, 255, 255, 0.06); }
+
+body.theme-dark .kanban-card-progress,
+body[data-theme="dark"] .kanban-card-progress { background: rgba(255, 255, 255, 0.08); }
+
+body.theme-dark .kanban-card-footer,
+body[data-theme="dark"] .kanban-card-footer { border-top-color: #444c56; }
 
 body.theme-dark .kanban-column-count,
-body[data-theme="dark"] .kanban-column-count {
-  background: rgba(255, 255, 255, 0.08);
-}
+body[data-theme="dark"] .kanban-column-count { background: rgba(255, 255, 255, 0.08); color: #8b949e; }
+
+body.theme-dark .kanban-column-name,
+body[data-theme="dark"] .kanban-column-name { color: #8b949e; }
+
+body.theme-dark .kanban-quick-add-input,
+body[data-theme="dark"] .kanban-quick-add-input { background: #22272e; color: #e6edf3; border-color: #539bf5; }
+
+body.theme-dark .kanban-quick-add-btn,
+body[data-theme="dark"] .kanban-quick-add-btn { color: #8b949e; }
+
+body.theme-dark .kanban-ghost,
+body[data-theme="dark"] .kanban-ghost { background: #373e47; border-color: #636e7b; }
+
+body.theme-dark .kanban-swimlane-header,
+body[data-theme="dark"] .kanban-swimlane-header { background: rgba(255, 255, 255, 0.05); color: #8b949e; }
+
+body.theme-dark .kanban-card.kanban-subtask,
+body[data-theme="dark"] .kanban-card.kanban-subtask { border-left-color: #444c56; }
+
+body.theme-dark .kanban-settings-gear,
+body[data-theme="dark"] .kanban-settings-gear { color: #8b949e; }
+
+body.theme-dark .kanban-settings-gear:hover,
+body[data-theme="dark"] .kanban-settings-gear:hover { background: rgba(255, 255, 255, 0.08); color: #e6edf3; }
 
 /* --------------------------------------------------------------------------
    V2: Redesigned cards - full width title, priority border, better spacing
@@ -1175,10 +1170,14 @@ body[data-theme="dark"] .kanban-column-count {
   display: none;
 }
 
-.kanban-card.kanban-subtask > .kanban-card-body::before {
+.kanban-card.kanban-subtask > .kanban-card-body > .kanban-card-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kanban-card.kanban-subtask > .kanban-card-body > .kanban-card-id::before {
   content: '\21B3';
-  display: inline;
-  margin-right: 4px;
   font-size: 11px;
   color: var(--kanban-text-muted);
 }
@@ -1186,6 +1185,41 @@ body[data-theme="dark"] .kanban-column-count {
 /* Subtask filter: hidden subtask cards */
 .kanban-card.kanban-subtask-hidden {
   display: none !important;
+}
+
+/* Parent reference on subtask cards */
+.kanban-card-parent-ref {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--kanban-text-muted);
+  margin-bottom: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kanban-card-parent-arrow {
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.kanban-card-parent-link {
+  color: var(--kanban-text-muted);
+  text-decoration: none;
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  flex-shrink: 0;
+}
+
+.kanban-card-parent-link:hover {
+  color: var(--kanban-link-color);
+  text-decoration: underline;
+}
+
+.kanban-card-parent-subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* --------------------------------------------------------------------------
@@ -1487,110 +1521,129 @@ body[data-theme="dark"] .kanban-column-count {
 }
 
 /* --------------------------------------------------------------------------
-   V2: Dark mode additions for sidebar
+   V11: Dark mode — sidebar/modal (comprehensive fix)
    -------------------------------------------------------------------------- */
 
 @media (prefers-color-scheme: dark) {
-  .kanban-sidebar-panel {
-    background: #253044;
-  }
-
-  .kanban-sidebar-overlay {
-    background: rgba(0, 0, 0, 0.5);
-  }
-
-  .kanban-sidebar-subject-input {
-    background: #1b2638;
-    color: #dfe1e6;
-    border-color: #4c9aff;
-  }
-
-  .kanban-sidebar-field-value select {
-    background: #1b2638;
-    color: #dfe1e6;
-    border-color: #3b475c;
-  }
-
-  .kanban-card-priority-badge {
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .kanban-card-due-date {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .kanban-card-field {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .kanban-card-progress {
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .kanban-card-category {
-    background: rgba(26, 115, 232, 0.15);
-    color: #8ab4f8;
-  }
-
-  .kanban-card-footer {
-    border-top-color: var(--kanban-border-color);
-  }
+  .kanban-sidebar-panel { background: #22272e; box-shadow: -4px 0 20px rgba(0, 0, 0, 0.4); }
+  .kanban-sidebar-overlay { background: rgba(0, 0, 0, 0.6); }
+  .kanban-sidebar-header { border-bottom-color: #444c56; }
+  .kanban-sidebar-title { color: #e6edf3; }
+  .kanban-sidebar-close { color: #8b949e; }
+  .kanban-sidebar-close:hover { background: rgba(255, 255, 255, 0.08); color: #e6edf3; }
+  .kanban-sidebar-section-title { color: #8b949e; border-bottom-color: #444c56; }
+  .kanban-sidebar-subject { color: #e6edf3; }
+  .kanban-sidebar-subject-input { background: #2d333b; color: #e6edf3; border-color: #539bf5; }
+  .kanban-sidebar-field-label { color: #8b949e; }
+  .kanban-sidebar-field-value { color: #e6edf3; }
+  .kanban-sidebar-field-value select { background: #2d333b; color: #e6edf3; border-color: #444c56; }
+  .kanban-sidebar-field-value input[type="date"] { background: #2d333b; color: #e6edf3; border-color: #444c56; }
+  .kanban-sidebar-description { color: #e6edf3; }
+  .kanban-sidebar-no-description { color: #636e7b; }
+  .kanban-sidebar-loading { color: #8b949e; }
+  .kanban-sidebar-footer { border-top-color: #444c56; }
+  .kanban-sidebar-footer a { color: #539bf5; }
+  .kanban-sidebar-journal { border-bottom-color: #444c56; }
+  .kanban-sidebar-journal-user { color: #e6edf3; }
+  .kanban-sidebar-journal-date { color: #636e7b; }
+  .kanban-sidebar-journal-notes { color: #e6edf3; }
+  .kanban-sidebar-journal-details { color: #8b949e; }
+  .kanban-sidebar-subtask { border-bottom-color: rgba(255, 255, 255, 0.06); }
+  .kanban-sidebar-subtask-subject { color: #e6edf3; }
+  .kanban-sidebar-subtask.closed .kanban-sidebar-subtask-subject { color: #636e7b; }
+  .kanban-sidebar-subtask-status.open { background: #444c56; color: #8b949e; }
+  .kanban-sidebar-relation { border-bottom-color: rgba(255, 255, 255, 0.06); }
+  .kanban-sidebar-relation-type { background: #444c56; color: #8b949e; }
+  .kanban-sidebar-relation-issue { color: #e6edf3; }
+  .kanban-sidebar-relation.closed .kanban-sidebar-relation-issue { color: #636e7b; }
+  .kanban-sidebar-relation-status { color: #636e7b; }
+  .kanban-sidebar-watcher { background: rgba(255, 255, 255, 0.06); color: #e6edf3; }
+  .kanban-sidebar-watcher-remove { color: #636e7b; }
+  .kanban-sidebar-watcher-remove:hover { color: #f85149; background: rgba(248, 81, 73, 0.1); }
+  .kanban-sidebar-attachment { border-bottom-color: rgba(255, 255, 255, 0.06); }
+  .kanban-sidebar-attachment-link { color: #539bf5; }
+  .kanban-sidebar-attachment-size { color: #636e7b; }
+  .kanban-sidebar-attachment-author { color: #636e7b; }
+  .kanban-sidebar-editable:hover { border-color: #444c56; background: rgba(255, 255, 255, 0.03); }
 }
 
 body.theme-dark .kanban-sidebar-panel,
-body[data-theme="dark"] .kanban-sidebar-panel {
-  background: #253044;
-}
+body[data-theme="dark"] .kanban-sidebar-panel { background: #22272e; box-shadow: -4px 0 20px rgba(0, 0, 0, 0.4); }
 
 body.theme-dark .kanban-sidebar-overlay,
-body[data-theme="dark"] .kanban-sidebar-overlay {
-  background: rgba(0, 0, 0, 0.5);
-}
+body[data-theme="dark"] .kanban-sidebar-overlay { background: rgba(0, 0, 0, 0.6); }
+
+body.theme-dark .kanban-sidebar-header,
+body[data-theme="dark"] .kanban-sidebar-header { border-bottom-color: #444c56; }
+
+body.theme-dark .kanban-sidebar-title,
+body[data-theme="dark"] .kanban-sidebar-title { color: #e6edf3; }
+
+body.theme-dark .kanban-sidebar-close,
+body[data-theme="dark"] .kanban-sidebar-close { color: #8b949e; }
+
+body.theme-dark .kanban-sidebar-close:hover,
+body[data-theme="dark"] .kanban-sidebar-close:hover { background: rgba(255, 255, 255, 0.08); color: #e6edf3; }
+
+body.theme-dark .kanban-sidebar-section-title,
+body[data-theme="dark"] .kanban-sidebar-section-title { color: #8b949e; border-bottom-color: #444c56; }
+
+body.theme-dark .kanban-sidebar-subject,
+body[data-theme="dark"] .kanban-sidebar-subject { color: #e6edf3; }
 
 body.theme-dark .kanban-sidebar-subject-input,
-body[data-theme="dark"] .kanban-sidebar-subject-input {
-  background: #1b2638;
-  color: #dfe1e6;
-  border-color: #4c9aff;
-}
+body[data-theme="dark"] .kanban-sidebar-subject-input { background: #2d333b; color: #e6edf3; border-color: #539bf5; }
+
+body.theme-dark .kanban-sidebar-field-label,
+body[data-theme="dark"] .kanban-sidebar-field-label { color: #8b949e; }
+
+body.theme-dark .kanban-sidebar-field-value,
+body[data-theme="dark"] .kanban-sidebar-field-value { color: #e6edf3; }
 
 body.theme-dark .kanban-sidebar-field-value select,
-body[data-theme="dark"] .kanban-sidebar-field-value select {
-  background: #1b2638;
-  color: #dfe1e6;
-  border-color: #3b475c;
-}
+body[data-theme="dark"] .kanban-sidebar-field-value select { background: #2d333b; color: #e6edf3; border-color: #444c56; }
 
-body.theme-dark .kanban-card-priority-badge,
-body[data-theme="dark"] .kanban-card-priority-badge {
-  background: rgba(255, 255, 255, 0.08);
-}
+body.theme-dark .kanban-sidebar-description,
+body[data-theme="dark"] .kanban-sidebar-description { color: #e6edf3; }
 
-body.theme-dark .kanban-card-due-date,
-body[data-theme="dark"] .kanban-card-due-date {
-  background: rgba(255, 255, 255, 0.06);
-}
+body.theme-dark .kanban-sidebar-no-description,
+body[data-theme="dark"] .kanban-sidebar-no-description { color: #636e7b; }
 
-body.theme-dark .kanban-card-field,
-body[data-theme="dark"] .kanban-card-field {
-  background: rgba(255, 255, 255, 0.06);
-}
+body.theme-dark .kanban-sidebar-footer,
+body[data-theme="dark"] .kanban-sidebar-footer { border-top-color: #444c56; }
 
-body.theme-dark .kanban-card-progress,
-body[data-theme="dark"] .kanban-card-progress {
-  background: rgba(255, 255, 255, 0.08);
-}
+body.theme-dark .kanban-sidebar-footer a,
+body[data-theme="dark"] .kanban-sidebar-footer a { color: #539bf5; }
 
-body.theme-dark .kanban-card-category,
-body[data-theme="dark"] .kanban-card-category {
-  background: rgba(26, 115, 232, 0.15);
-  color: #8ab4f8;
-}
+body.theme-dark .kanban-sidebar-journal,
+body[data-theme="dark"] .kanban-sidebar-journal { border-bottom-color: #444c56; }
 
-body.theme-dark .kanban-card-footer,
-body[data-theme="dark"] .kanban-card-footer {
-  border-top-color: var(--kanban-border-color);
-}
+body.theme-dark .kanban-sidebar-journal-user,
+body[data-theme="dark"] .kanban-sidebar-journal-user { color: #e6edf3; }
+
+body.theme-dark .kanban-sidebar-journal-date,
+body[data-theme="dark"] .kanban-sidebar-journal-date { color: #636e7b; }
+
+body.theme-dark .kanban-sidebar-journal-notes,
+body[data-theme="dark"] .kanban-sidebar-journal-notes { color: #e6edf3; }
+
+body.theme-dark .kanban-sidebar-journal-details,
+body[data-theme="dark"] .kanban-sidebar-journal-details { color: #8b949e; }
+
+body.theme-dark .kanban-sidebar-watcher,
+body[data-theme="dark"] .kanban-sidebar-watcher { background: rgba(255, 255, 255, 0.06); color: #e6edf3; }
+
+body.theme-dark .kanban-sidebar-relation-type,
+body[data-theme="dark"] .kanban-sidebar-relation-type { background: #444c56; color: #8b949e; }
+
+body.theme-dark .kanban-sidebar-editable:hover,
+body[data-theme="dark"] .kanban-sidebar-editable:hover { border-color: #444c56; background: rgba(255, 255, 255, 0.03); }
+
+body.theme-dark .kanban-sidebar-field-link,
+body[data-theme="dark"] .kanban-sidebar-field-link { color: #539bf5; }
+
+body.theme-dark .kanban-sidebar-field-link:hover,
+body[data-theme="dark"] .kanban-sidebar-field-link:hover { background: rgba(83, 155, 245, 0.15); }
 
 /* --------------------------------------------------------------------------
    V6: Settings gear icon in filter bar
@@ -1712,6 +1765,33 @@ body[data-theme="dark"] .kanban-card-footer {
   display: flex;
   gap: 6px;
   margin-top: 6px;
+}
+
+/* Field with inline link (parent task, URL custom fields) */
+.kanban-sidebar-field-with-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kanban-sidebar-field-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--kanban-link-color, #0052cc);
+  text-decoration: none;
+  border-radius: 3px;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.kanban-sidebar-field-link:hover {
+  background: rgba(0, 82, 204, 0.1);
+  text-decoration: none;
 }
 
 /* Custom field inputs */
@@ -1948,55 +2028,23 @@ body[data-theme="dark"] .kanban-card-footer {
 }
 
 /* --------------------------------------------------------------------------
-   V6: Dark mode additions for new elements
+   V11: Dark mode — modal inputs, buttons, selects
    -------------------------------------------------------------------------- */
 
 @media (prefers-color-scheme: dark) {
   .kanban-sidebar-input,
   .kanban-sidebar-textarea,
-  .kanban-sidebar-cf-input {
-    background: #1b2638;
-    color: #dfe1e6;
-    border-color: #3b475c;
-  }
-
-  .kanban-sidebar-btn {
-    background: #253044;
-    color: #a5adba;
-    border-color: #3b475c;
-  }
-
-  .kanban-sidebar-btn-primary {
-    background: #0052cc;
-    color: #fff;
-    border-color: #0052cc;
-  }
-
-  .kanban-sidebar-watcher {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .kanban-sidebar-relation-type {
-    background: #3b475c;
-    color: #a5adba;
-  }
-
-  .kanban-sidebar-editable:hover {
-    border-color: #3b475c;
-    background: rgba(255, 255, 255, 0.03);
-  }
-
-  .kanban-settings-gear:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-
+  .kanban-sidebar-cf-input { background: #2d333b; color: #e6edf3; border-color: #444c56; }
+  .kanban-sidebar-input:focus,
+  .kanban-sidebar-textarea:focus,
+  .kanban-sidebar-cf-input:focus { border-color: #539bf5; }
+  .kanban-sidebar-btn { background: #2d333b; color: #e6edf3; border-color: #444c56; }
+  .kanban-sidebar-btn:hover { background: #373e47; }
+  .kanban-sidebar-btn-primary { background: #316dca; color: #fff; border-color: #316dca; }
+  .kanban-sidebar-btn-primary:hover { background: #3d7cde; border-color: #3d7cde; }
   .kanban-sidebar-log-time select,
   .kanban-sidebar-watcher-add select,
-  .kanban-settings-add-column select {
-    background: #1b2638;
-    color: #dfe1e6;
-    border-color: #3b475c;
-  }
+  .kanban-settings-add-column select { background: #2d333b; color: #e6edf3; border-color: #444c56; }
 }
 
 body.theme-dark .kanban-sidebar-input,
@@ -2004,58 +2052,33 @@ body.theme-dark .kanban-sidebar-textarea,
 body.theme-dark .kanban-sidebar-cf-input,
 body[data-theme="dark"] .kanban-sidebar-input,
 body[data-theme="dark"] .kanban-sidebar-textarea,
-body[data-theme="dark"] .kanban-sidebar-cf-input {
-  background: #1b2638;
-  color: #dfe1e6;
-  border-color: #3b475c;
-}
+body[data-theme="dark"] .kanban-sidebar-cf-input { background: #2d333b; color: #e6edf3; border-color: #444c56; }
+
+body.theme-dark .kanban-sidebar-input:focus,
+body.theme-dark .kanban-sidebar-textarea:focus,
+body.theme-dark .kanban-sidebar-cf-input:focus,
+body[data-theme="dark"] .kanban-sidebar-input:focus,
+body[data-theme="dark"] .kanban-sidebar-textarea:focus,
+body[data-theme="dark"] .kanban-sidebar-cf-input:focus { border-color: #539bf5; }
 
 body.theme-dark .kanban-sidebar-btn,
-body[data-theme="dark"] .kanban-sidebar-btn {
-  background: #253044;
-  color: #a5adba;
-  border-color: #3b475c;
-}
+body[data-theme="dark"] .kanban-sidebar-btn { background: #2d333b; color: #e6edf3; border-color: #444c56; }
+
+body.theme-dark .kanban-sidebar-btn:hover,
+body[data-theme="dark"] .kanban-sidebar-btn:hover { background: #373e47; }
 
 body.theme-dark .kanban-sidebar-btn-primary,
-body[data-theme="dark"] .kanban-sidebar-btn-primary {
-  background: #0052cc;
-  color: #fff;
-  border-color: #0052cc;
-}
+body[data-theme="dark"] .kanban-sidebar-btn-primary { background: #316dca; color: #fff; border-color: #316dca; }
 
-body.theme-dark .kanban-sidebar-watcher,
-body[data-theme="dark"] .kanban-sidebar-watcher {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-body.theme-dark .kanban-sidebar-relation-type,
-body[data-theme="dark"] .kanban-sidebar-relation-type {
-  background: #3b475c;
-  color: #a5adba;
-}
-
-body.theme-dark .kanban-sidebar-editable:hover,
-body[data-theme="dark"] .kanban-sidebar-editable:hover {
-  border-color: #3b475c;
-  background: rgba(255, 255, 255, 0.03);
-}
-
-body.theme-dark .kanban-settings-gear:hover,
-body[data-theme="dark"] .kanban-settings-gear:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
+body.theme-dark .kanban-sidebar-btn-primary:hover,
+body[data-theme="dark"] .kanban-sidebar-btn-primary:hover { background: #3d7cde; border-color: #3d7cde; }
 
 body.theme-dark .kanban-sidebar-log-time select,
 body.theme-dark .kanban-sidebar-watcher-add select,
 body.theme-dark .kanban-settings-add-column select,
 body[data-theme="dark"] .kanban-sidebar-log-time select,
 body[data-theme="dark"] .kanban-sidebar-watcher-add select,
-body[data-theme="dark"] .kanban-settings-add-column select {
-  background: #1b2638;
-  color: #dfe1e6;
-  border-color: #3b475c;
-}
+body[data-theme="dark"] .kanban-settings-add-column select { background: #2d333b; color: #e6edf3; border-color: #444c56; }
 
 /* Sidebar responsive */
 @media (max-width: 768px) {

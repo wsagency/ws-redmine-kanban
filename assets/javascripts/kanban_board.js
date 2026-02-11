@@ -400,6 +400,27 @@
     // Priority border
     var priorityBorder = buildEl('div', { className: 'kanban-card-priority-border ' + pInfo.cls });
 
+    // Parent reference (for subtask cards)
+    var parentRef = null;
+    var isSubtask = issue.parent_id && issue.parent_id !== '' && issue.parent_id !== null;
+    var showParent = this.boardEl.getAttribute('data-show-parent-task') === 'true';
+    if (isSubtask && showParent && issue.parent_subject) {
+      var parentSubjectText = issue.parent_subject.length > 30
+        ? issue.parent_subject.substring(0, 30) + '...'
+        : issue.parent_subject;
+      parentRef = buildEl('div', { className: 'kanban-card-parent-ref' }, [
+        buildEl('span', { className: 'kanban-card-parent-arrow', textContent: '\u21B5' }),
+        buildEl('a', {
+          href: '/issues/' + issue.parent_id,
+          className: 'kanban-card-parent-link',
+          target: '_blank',
+          title: issue.parent_subject,
+          textContent: '#' + issue.parent_id
+        }),
+        buildEl('span', { className: 'kanban-card-parent-subject', textContent: parentSubjectText })
+      ]);
+    }
+
     // Issue key at top
     var issueKey = buildEl('div', { className: 'kanban-card-id' }, [
       buildEl('a', { href: issue.url, className: 'kanban-card-link', textContent: '#' + issue.id })
@@ -491,9 +512,10 @@
 
     var footer = buildEl('div', { className: 'kanban-card-footer' }, [footerLeft, footerRight]);
 
-    var body = buildEl('div', { className: 'kanban-card-body' }, [issueKey, subject, metaRow, footer]);
-
-    var isSubtask = issue.parent_id && issue.parent_id !== '' && issue.parent_id !== null;
+    var bodyChildren = [];
+    if (parentRef) bodyChildren.push(parentRef);
+    bodyChildren.push(issueKey, subject, metaRow, footer);
+    var body = buildEl('div', { className: 'kanban-card-body' }, bodyChildren);
 
     return buildEl('div', {
       className: 'kanban-card' + (isSubtask ? ' kanban-subtask' : ''),

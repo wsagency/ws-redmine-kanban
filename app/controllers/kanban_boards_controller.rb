@@ -352,6 +352,7 @@ class KanbanBoardsController < ApplicationController
       settings['swimlane_by'] = params[:board][:swimlane_by] if params[:board][:swimlane_by].present?
       settings['card_fields'] = params[:board][:card_fields] if params[:board][:card_fields].present?
       settings['hide_subtasks'] = params[:board][:hide_subtasks] == '1'
+      settings['show_parent_task'] = params[:board][:show_parent_task] == '1'
       settings['board_name'] = params[:board][:board_name] if params[:board][:board_name].present?
       settings['default_sort'] = params[:board][:default_sort] if params[:board][:default_sort].present?
       @board.settings = settings
@@ -418,7 +419,7 @@ class KanbanBoardsController < ApplicationController
   end
 
   def issue_to_json(issue)
-    {
+    json = {
       id: issue.id,
       subject: issue.subject,
       status_id: issue.status_id,
@@ -437,6 +438,7 @@ class KanbanBoardsController < ApplicationController
       fixed_version_name: issue.fixed_version&.name,
       url: issue_path(issue),
       parent_id: issue.parent_id,
+      parent_subject: issue.parent_id.present? ? Issue.find_by(id: issue.parent_id)&.subject : nil,
       is_subtask: issue.parent_id.present?,
       children_count: Issue.where(parent_id: issue.id).count,
       children_done_count: Issue.where(parent_id: issue.id).where(status_id: IssueStatus.where(is_closed: true).select(:id)).count,
@@ -444,6 +446,7 @@ class KanbanBoardsController < ApplicationController
       spent_hours: issue.spent_hours,
       done_ratio: issue.done_ratio
     }
+    json
   end
 
   def update_columns_from_params

@@ -87,6 +87,10 @@ class KanbanBoard < ActiveRecord::Base
     (settings || {}).fetch('hide_subtasks', false)
   end
 
+  def show_parent_task
+    (settings || {}).fetch('show_parent_task', true)
+  end
+
   private
 
   def available_statuses

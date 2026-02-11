@@ -85,6 +85,7 @@
        data-remove-watcher-url="<%= remove_watcher_project_kanban_path(@project) %>"
        data-add-relation-url="<%= add_relation_project_kanban_path(@project) %>"
        data-hide-subtasks="<%= @board.hide_subtasks_default %>"
+       data-show-parent-task="<%= @board.show_parent_task %>"
        data-current-user-id="<%= User.current.id %>">
     <% @columns.each do |column| %>
       <% issues = @issues_by_column[column.issue_status_id] || [] %>

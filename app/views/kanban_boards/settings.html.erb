@@ -130,6 +130,11 @@
              <%= 'checked' if @board.hide_subtasks_default %>>
       <%= l(:label_kanban_hide_subtasks) %> (default)
     </label>
+    <label class="kanban-card-field-option">
+      <input type="checkbox" name="board[show_parent_task]" value="1"
+             <%= 'checked' if @board.show_parent_task %>>
+      Show parent task on subtask cards
+    </label>
   </fieldset>
 
   <p>

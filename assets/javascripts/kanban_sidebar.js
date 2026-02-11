@@ -269,7 +269,7 @@
 
     // Parent task
     fieldsGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-label', textContent: 'Parent task' }));
-    var parentVal = buildEl('span', { className: 'kanban-sidebar-field-value' });
+    var parentVal = buildEl('span', { className: 'kanban-sidebar-field-value kanban-sidebar-field-with-link' });
     if (canEdit) {
       var parentInput = buildEl('input', {
         'type': 'text', 'data-field': 'parent_issue_id',
@@ -277,6 +277,24 @@
         'value': issue.parent_id || ''
       });
       parentVal.appendChild(parentInput);
+      var parentLink = buildEl('a', {
+        href: issue.parent_id ? ('/issues/' + issue.parent_id) : '#',
+        target: '_blank',
+        className: 'kanban-sidebar-field-link',
+        title: 'Open parent issue',
+        textContent: '\u2197'
+      });
+      if (!issue.parent_id) parentLink.style.display = 'none';
+      parentVal.appendChild(parentLink);
+      parentInput.addEventListener('input', function () {
+        var val = parentInput.value.trim();
+        if (val && /^\d+$/.test(val)) {
+          parentLink.href = '/issues/' + val;
+          parentLink.style.display = '';
+        } else {
+          parentLink.style.display = 'none';
+        }
+      });
     } else {
       parentVal.textContent = issue.parent_id ? ('#' + issue.parent_id + ' ' + (issue.parent_subject || '')) : '-- None --';
     }
@@ -327,11 +345,47 @@
       for (var cfi = 0; cfi < issue.custom_field_values.length; cfi++) {
         var cfv = issue.custom_field_values[cfi];
         cfGrid.appendChild(buildEl('span', { className: 'kanban-sidebar-field-label', textContent: cfv.name }));
-        var cfValEl = buildEl('span', { className: 'kanban-sidebar-field-value' });
+        var isLinkField = cfv.field_format === 'link';
+        var cfValEl = buildEl('span', { className: 'kanban-sidebar-field-value' + (isLinkField ? ' kanban-sidebar-field-with-link' : '') });
         if (canEdit) {
-          cfValEl.appendChild(this.buildCustomFieldInput(cfv));
+          var cfInput = this.buildCustomFieldInput(cfv);
+          cfValEl.appendChild(cfInput);
+          if (isLinkField) {
+            var cfLink = buildEl('a', {
+              href: cfv.value || '#',
+              target: '_blank',
+              className: 'kanban-sidebar-field-link',
+              title: 'Open link',
+              textContent: '\u2197'
+            });
+            if (!cfv.value) cfLink.style.display = 'none';
+            cfValEl.appendChild(cfLink);
+            (function (input, link) {
+              input.addEventListener('input', function () {
+                var v = input.value.trim();
+                if (v) {
+                  link.href = v;
+                  link.style.display = '';
+                } else {
+                  link.style.display = 'none';
+                }
+              });
+            })(cfInput, cfLink);
+          }
         } else {
-          cfValEl.textContent = Array.isArray(cfv.value) ? cfv.value.join(', ') : (cfv.value || '');
+          if (isLinkField && cfv.value) {
+            cfValEl.classList.add('kanban-sidebar-field-with-link');
+            cfValEl.appendChild(buildEl('span', { textContent: cfv.value }));
+            cfValEl.appendChild(buildEl('a', {
+              href: cfv.value,
+              target: '_blank',
+              className: 'kanban-sidebar-field-link',
+              title: 'Open link',
+              textContent: '\u2197'
+            }));
+          } else {
+            cfValEl.textContent = Array.isArray(cfv.value) ? cfv.value.join(', ') : (cfv.value || '');
+          }
         }
         cfGrid.appendChild(cfValEl);
       }
