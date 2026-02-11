@@ -12,6 +12,21 @@
 
   <%# Filter Bar %>
   <div id="kanban-filters" class="kanban-filters">
+    <%# Board Switcher %>
+    <% if @all_boards && @all_boards.size > 1 || User.current.allowed_to?(:manage_kanban_board, @project) %>
+      <div class="kanban-filter-group kanban-board-switcher">
+        <select id="kanban-board-select" class="kanban-board-select">
+          <% @all_boards.each do |b| %>
+            <% version_name = b.default_version_id.present? ? " (#{Version.find_by(id: b.default_version_id)&.name})" : '' %>
+            <option value="<%= b.id %>" <%= 'selected' if b.id == @board.id %>><%= b.name %><%= version_name %></option>
+          <% end %>
+        </select>
+        <% if User.current.allowed_to?(:manage_kanban_board, @project) %>
+          <button type="button" id="kanban-new-board-btn" class="kanban-new-board-btn" title="<%= l(:label_kanban_new_board) %>">+</button>
+        <% end %>
+      </div>
+    <% end %>
+
     <div class="kanban-filter-group">
       <label for="kanban-filter-assignee"><%= l(:label_kanban_filter_assignee) %></label>
       <select id="kanban-filter-assignee" name="assignee_id" class="kanban-filter-select">
@@ -65,7 +80,7 @@
              class="kanban-filter-search">
 
       <% if User.current.allowed_to?(:manage_kanban_board, @project) %>
-        <a href="<%= settings_project_kanban_path(@project) %>" class="kanban-settings-gear" title="<%= l(:label_kanban_settings) %>">
+        <a href="<%= settings_project_kanban_path(@project, board_id: @board.id) %>" class="kanban-settings-gear" title="<%= l(:label_kanban_settings) %>">
           &#9881;
         </a>
       <% end %>
@@ -78,12 +93,14 @@
        data-project-id="<%= @project.identifier %>"
        data-move-url="<%= move_issue_project_kanban_path(@project) %>"
        data-quick-create-url="<%= quick_create_project_kanban_path(@project) %>"
-       data-board-data-url="<%= board_data_project_kanban_path(@project, format: :json) %>"
+       data-board-data-url="<%= board_data_project_kanban_path(@project) %>"
        data-issue-detail-url="<%= issue_detail_project_kanban_path(@project) %>"
        data-update-issue-url="<%= update_issue_project_kanban_path(@project) %>"
        data-add-watcher-url="<%= add_watcher_project_kanban_path(@project) %>"
        data-remove-watcher-url="<%= remove_watcher_project_kanban_path(@project) %>"
        data-add-relation-url="<%= add_relation_project_kanban_path(@project) %>"
+       data-create-board-url="<%= create_board_project_kanban_path(@project) %>"
+       data-switch-board-base-url="<%= switch_board_project_kanban_path(@project, board_id: '__BOARD_ID__') %>"
        data-hide-subtasks="<%= @board.hide_subtasks_default %>"
        data-show-parent-task="<%= @board.show_parent_task %>"
        data-current-user-id="<%= User.current.id %>">
@@ -111,7 +128,7 @@
           <% end %>
         </div>
 
-        <% if User.current.allowed_to?(:move_kanban_issues, @project) %>
+        <% if User.current.allowed_to?(:use_kanban_board, @project) %>
           <div class="kanban-quick-add">
             <input type="text" class="kanban-quick-add-input" placeholder="<%= l(:label_kanban_quick_add) %>"
                    data-status-id="<%= column.issue_status_id %>">
@@ -123,7 +140,7 @@
 
   <% if User.current.allowed_to?(:manage_kanban_board, @project) %>
     <div class="kanban-board-actions">
-      <a href="<%= settings_project_kanban_path(@project) %>" class="icon icon-settings">
+      <a href="<%= settings_project_kanban_path(@project, board_id: @board.id) %>" class="icon icon-settings">
         <%= l(:label_kanban_settings) %>
       </a>
     </div>
@@ -140,6 +157,22 @@
     </div>
     <div class="kanban-sidebar-content">
       <div class="kanban-sidebar-loading">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<%# New Board Modal %>
+<div id="kanban-new-board-modal" class="kanban-modal" style="display: none;">
+  <div class="kanban-modal-overlay"></div>
+  <div class="kanban-modal-content">
+    <h3><%= l(:label_kanban_new_board) %></h3>
+    <div class="kanban-modal-form">
+      <label for="kanban-new-board-name"><%= l(:field_name) %></label>
+      <input type="text" id="kanban-new-board-name" class="kanban-sidebar-input" placeholder="Board name">
+    </div>
+    <div class="kanban-modal-actions">
+      <button type="button" id="kanban-new-board-create" class="kanban-sidebar-btn kanban-sidebar-btn-primary"><%= l(:button_create) %></button>
+      <button type="button" id="kanban-new-board-cancel" class="kanban-sidebar-btn"><%= l(:button_cancel) %></button>
     </div>
   </div>
 </div>

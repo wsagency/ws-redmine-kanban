@@ -721,6 +721,44 @@
         ta.textContent = val;
         return ta;
       }
+      case 'user': {
+        var userSel = document.createElement('select');
+        userSel.setAttribute('data-custom-field-id', String(cfv.id));
+        userSel.className = 'kanban-sidebar-cf-input';
+        var uEmOpt = document.createElement('option');
+        uEmOpt.value = '';
+        uEmOpt.textContent = '-- None --';
+        userSel.appendChild(uEmOpt);
+        var users = (this.currentIssueData && this.currentIssueData.available_assignees) || [];
+        for (var ui = 0; ui < users.length; ui++) {
+          var uOpt = document.createElement('option');
+          uOpt.value = users[ui].id;
+          uOpt.textContent = users[ui].name;
+          if (String(users[ui].id) === String(val)) uOpt.selected = true;
+          userSel.appendChild(uOpt);
+        }
+        return userSel;
+      }
+      case 'version': {
+        var verSel = document.createElement('select');
+        verSel.setAttribute('data-custom-field-id', String(cfv.id));
+        verSel.className = 'kanban-sidebar-cf-input';
+        var vEmOpt = document.createElement('option');
+        vEmOpt.value = '';
+        vEmOpt.textContent = '-- None --';
+        verSel.appendChild(vEmOpt);
+        var versions = (this.currentIssueData && this.currentIssueData.available_versions) || [];
+        for (var vi = 0; vi < versions.length; vi++) {
+          var vOpt = document.createElement('option');
+          vOpt.value = versions[vi].id;
+          vOpt.textContent = versions[vi].name;
+          if (String(versions[vi].id) === String(val)) vOpt.selected = true;
+          verSel.appendChild(vOpt);
+        }
+        return verSel;
+      }
+      case 'link':
+        return buildEl('input', Object.assign(attrs, { type: 'url', value: val, className: 'kanban-sidebar-input kanban-sidebar-cf-input' }));
       default:
         return buildEl('input', Object.assign(attrs, { type: 'text', value: val, className: 'kanban-sidebar-input kanban-sidebar-cf-input' }));
     }

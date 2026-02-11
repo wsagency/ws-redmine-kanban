@@ -14,6 +14,8 @@ RedmineApp::Application.routes.draw do
       get 'settings', on: :member
       patch 'update_settings', on: :member
       post 'create_board', on: :member
+      delete 'delete_board', on: :member
+      get 'switch_board/:board_id', action: 'show', on: :member, as: 'switch_board'
     end
   end
 end

@@ -35,7 +35,9 @@ class KanbanBoard < ActiveRecord::Base
     {
       'swimlane_by' => 'none',
       'card_fields' => %w[assignee priority tracker due_date],
-      'collapsed_swimlanes' => []
+      'collapsed_swimlanes' => [],
+      'card_custom_fields' => [],
+      'default_version_id' => nil
     }
   end
 
@@ -55,6 +57,11 @@ class KanbanBoard < ActiveRecord::Base
     scope = project.issues
                    .includes(:status, :assigned_to, :tracker, :priority, :category, :fixed_version)
                    .where(status_id: kanban_columns.pluck(:issue_status_id))
+
+    # Apply default version filter from board settings
+    if default_version_id.present?
+      scope = scope.where(fixed_version_id: default_version_id)
+    end
 
     scope = apply_filters(scope, filters)
 
@@ -89,6 +96,14 @@ class KanbanBoard < ActiveRecord::Base
 
   def show_parent_task
     (settings || {}).fetch('show_parent_task', true)
+  end
+
+  def default_version_id
+    (settings || {}).fetch('default_version_id', nil)
+  end
+
+  def card_custom_field_ids
+    (settings || {}).fetch('card_custom_fields', []).map(&:to_i)
   end
 
   private

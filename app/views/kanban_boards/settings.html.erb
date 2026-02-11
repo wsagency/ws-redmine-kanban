@@ -2,9 +2,24 @@
   <%= stylesheet_link_tag 'kanban', plugin: :redmine_agile_kanban %>
 <% end %>
 
-<h2><%= l(:label_kanban_settings) %></h2>
+<h2><%= l(:label_kanban_settings) %>: <%= @board.name %></h2>
 
-<%= form_tag(update_settings_project_kanban_path(@project), method: :patch) do %>
+<%# Board Selector (if multiple boards exist) %>
+<% if @all_boards && @all_boards.size > 1 %>
+  <p>
+    <label><%= l(:label_kanban_select_board) %></label>
+    <select onchange="window.location.href=this.value">
+      <% @all_boards.each do |b| %>
+        <option value="<%= settings_project_kanban_path(@project, board_id: b.id) %>"
+                <%= 'selected' if b.id == @board.id %>>
+          <%= b.name %>
+        </option>
+      <% end %>
+    </select>
+  </p>
+<% end %>
+
+<%= form_tag(update_settings_project_kanban_path(@project, board_id: @board.id), method: :patch) do %>
 
   <%# Board Settings %>
   <fieldset class="kanban-settings-section">
@@ -24,6 +39,21 @@
         <option value="created_on" <%= 'selected' if sort_val == 'created_on' %>>Created Date</option>
       </select>
     </p>
+  </fieldset>
+
+  <%# Default Version Filter %>
+  <fieldset class="kanban-settings-section">
+    <legend><%= l(:label_kanban_default_version) %></legend>
+    <p>
+      <label for="board_default_version_id"><%= l(:label_kanban_default_version) %></label>
+      <select name="board[default_version_id]" id="board_default_version_id">
+        <option value=""><%= l(:label_kanban_all_versions) %></option>
+        <% @available_versions.each do |v| %>
+          <option value="<%= v.id %>" <%= 'selected' if @board.default_version_id.to_s == v.id.to_s %>><%= v.name %></option>
+        <% end %>
+      </select>
+    </p>
+    <p class="kanban-settings-hint"><%= l(:label_kanban_version_filter_hint) %></p>
   </fieldset>
 
   <%# Column Management %>
@@ -122,6 +152,21 @@
     <% end %>
   </fieldset>
 
+  <%# Card Custom Fields %>
+  <% if @project_custom_fields.any? %>
+    <fieldset class="kanban-settings-section">
+      <legend><%= l(:label_kanban_card_custom_fields) %></legend>
+      <p class="kanban-settings-hint"><%= l(:label_kanban_card_custom_fields_hint) %></p>
+      <% @project_custom_fields.each do |cf| %>
+        <label class="kanban-card-field-option">
+          <input type="checkbox" name="board[card_custom_fields][]" value="<%= cf.id %>"
+                 <%= 'checked' if @board.card_custom_field_ids.include?(cf.id) %>>
+          <%= cf.name %> (<%= cf.field_format %>)
+        </label>
+      <% end %>
+    </fieldset>
+  <% end %>
+
   <%# Subtask Settings %>
   <fieldset class="kanban-settings-section">
     <legend><%= l(:label_kanban_subtasks) %></legend>
@@ -141,4 +186,18 @@
     <%= submit_tag l(:button_save), class: 'btn btn-primary' %>
     <%= link_to l(:button_cancel), project_kanban_path(@project) %>
   </p>
+<% end %>
+
+<%# Board Management: Delete Board %>
+<% if @all_boards && @all_boards.size > 1 && !@board.is_default %>
+  <fieldset class="kanban-settings-section kanban-settings-danger">
+    <legend><%= l(:label_kanban_danger_zone) %></legend>
+    <p>
+      <%= link_to l(:label_kanban_delete_board),
+            delete_board_project_kanban_path(@project, board_id: @board.id),
+            method: :delete,
+            data: { confirm: l(:text_kanban_confirm_delete_board) },
+            class: 'btn btn-danger' %>
+    </p>
+  </fieldset>
 <% end %>

@@ -85,6 +85,36 @@
       <% end %>
     </div>
 
+    <%# Custom fields on card %>
+    <% cf_ids = board.card_custom_field_ids %>
+    <% if cf_ids.any? %>
+      <div class="kanban-card-custom-fields">
+        <% issue.custom_field_values.each do |cfv| %>
+          <% next unless cf_ids.include?(cfv.custom_field.id) %>
+          <% cf = cfv.custom_field %>
+          <% next if cfv.value.blank? %>
+          <% case cf.field_format %>
+          <% when 'bool' %>
+            <span class="kanban-card-cf kanban-card-cf-bool" title="<%= cf.name %>">
+              <%= cfv.value == '1' ? "\u2713" : "\u2717" %> <%= cf.name %>
+            </span>
+          <% when 'list' %>
+            <span class="kanban-card-cf kanban-card-cf-list" title="<%= cf.name %>">
+              <%= Array(cfv.value).join(', ') %>
+            </span>
+          <% when 'link' %>
+            <a href="<%= cfv.value %>" target="_blank" class="kanban-card-cf kanban-card-cf-link" title="<%= cf.name %>">
+              <%= cf.name %> &#8599;
+            </a>
+          <% else %>
+            <span class="kanban-card-cf" title="<%= cf.name %>">
+              <%= truncate(cfv.value.to_s, length: 30) %>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
     <%# Footer: subtasks left, assignee right %>
     <div class="kanban-card-footer">
       <div class="kanban-card-footer-left">

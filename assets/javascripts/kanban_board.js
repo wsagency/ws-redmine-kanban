@@ -512,9 +512,54 @@
 
     var footer = buildEl('div', { className: 'kanban-card-footer' }, [footerLeft, footerRight]);
 
+    // Custom fields on card
+    var cfRow = null;
+    if (issue.custom_fields && issue.custom_fields.length > 0) {
+      var cfChildren = [];
+      for (var cfi = 0; cfi < issue.custom_fields.length; cfi++) {
+        var cf = issue.custom_fields[cfi];
+        if (!cf.value || cf.value === '') continue;
+        if (cf.field_format === 'bool') {
+          cfChildren.push(buildEl('span', {
+            className: 'kanban-card-cf kanban-card-cf-bool',
+            title: cf.name,
+            textContent: (cf.value === '1' ? '\u2713' : '\u2717') + ' ' + cf.name
+          }));
+        } else if (cf.field_format === 'list') {
+          var listVal = Array.isArray(cf.value) ? cf.value.join(', ') : cf.value;
+          cfChildren.push(buildEl('span', {
+            className: 'kanban-card-cf kanban-card-cf-list',
+            title: cf.name,
+            textContent: listVal
+          }));
+        } else if (cf.field_format === 'link') {
+          cfChildren.push(buildEl('a', {
+            href: cf.value,
+            target: '_blank',
+            className: 'kanban-card-cf kanban-card-cf-link',
+            title: cf.name,
+            textContent: cf.name + ' \u2197'
+          }));
+        } else {
+          var cfText = String(cf.value);
+          if (cfText.length > 30) cfText = cfText.substring(0, 30) + '...';
+          cfChildren.push(buildEl('span', {
+            className: 'kanban-card-cf',
+            title: cf.name,
+            textContent: cfText
+          }));
+        }
+      }
+      if (cfChildren.length > 0) {
+        cfRow = buildEl('div', { className: 'kanban-card-custom-fields' }, cfChildren);
+      }
+    }
+
     var bodyChildren = [];
     if (parentRef) bodyChildren.push(parentRef);
-    bodyChildren.push(issueKey, subject, metaRow, footer);
+    bodyChildren.push(issueKey, subject, metaRow);
+    if (cfRow) bodyChildren.push(cfRow);
+    bodyChildren.push(footer);
     var body = buildEl('div', { className: 'kanban-card-body' }, bodyChildren);
 
     return buildEl('div', {
@@ -544,6 +589,89 @@
   };
 
   // ---------------------------------------------------------------------------
+  // Board Switcher
+  // ---------------------------------------------------------------------------
+
+  function initBoardSwitcher(boardEl) {
+    var select = document.getElementById('kanban-board-select');
+    if (!select) return;
+
+    var baseUrl = boardEl.getAttribute('data-switch-board-base-url') || '';
+
+    select.addEventListener('change', function () {
+      var boardId = select.value;
+      if (boardId && baseUrl) {
+        window.location.href = baseUrl.replace('__BOARD_ID__', boardId);
+      }
+    });
+
+    // New board button + modal
+    var newBoardBtn = document.getElementById('kanban-new-board-btn');
+    var modal = document.getElementById('kanban-new-board-modal');
+    if (!newBoardBtn || !modal) return;
+
+    var overlay = modal.querySelector('.kanban-modal-overlay');
+    var nameInput = document.getElementById('kanban-new-board-name');
+    var createBtn = document.getElementById('kanban-new-board-create');
+    var cancelBtn = document.getElementById('kanban-new-board-cancel');
+
+    function openModal() {
+      modal.style.display = '';
+      modal.offsetHeight;
+      modal.classList.add('active');
+      if (nameInput) { nameInput.value = ''; nameInput.focus(); }
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      setTimeout(function () { modal.style.display = 'none'; }, 200);
+    }
+
+    newBoardBtn.addEventListener('click', openModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    if (overlay) overlay.addEventListener('click', closeModal);
+
+    if (createBtn) {
+      createBtn.addEventListener('click', function () {
+        var name = nameInput ? nameInput.value.trim() : '';
+        if (!name) {
+          showNotification('Please enter a board name.', 'error');
+          return;
+        }
+
+        createBtn.disabled = true;
+        var createUrl = boardEl.getAttribute('data-create-board-url');
+        var body = new FormData();
+        body.append('name', name);
+        body.append(getCsrfParam(), getCsrfToken());
+
+        fetch(createUrl, {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-Token': getCsrfToken()
+          },
+          body: body,
+          credentials: 'same-origin'
+        }).then(function (resp) {
+          return resp.json();
+        }).then(function (data) {
+          createBtn.disabled = false;
+          if (data.success) {
+            var boardId = data.board_id;
+            window.location.href = baseUrl.replace('__BOARD_ID__', boardId);
+          } else {
+            showNotification(data.error || 'Failed to create board.', 'error');
+          }
+        }).catch(function () {
+          createBtn.disabled = false;
+          showNotification('Network error.', 'error');
+        });
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Initialize on DOMContentLoaded
   // ---------------------------------------------------------------------------
 
@@ -551,5 +679,6 @@
     var boardEl = document.getElementById('kanban-board');
     if (!boardEl) return;
     window.kanbanBoard = new KanbanBoard(boardEl);
+    initBoardSwitcher(boardEl);
   });
 })();

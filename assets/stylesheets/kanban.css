@@ -2099,6 +2099,271 @@ body[data-theme="dark"] .kanban-settings-add-column select { background: #2d333b
 }
 
 /* --------------------------------------------------------------------------
+   V12: Board Switcher
+   -------------------------------------------------------------------------- */
+
+.kanban-board-switcher {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  padding-right: 8px;
+  border-right: 1px solid var(--kanban-border-color);
+}
+
+.kanban-board-select {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: var(--kanban-border-radius);
+  background: #fff;
+  color: var(--kanban-text-primary);
+  max-width: 220px;
+  cursor: pointer;
+}
+
+.kanban-board-select:focus {
+  outline: none;
+  border-color: #4c9aff;
+  box-shadow: var(--kanban-focus-ring);
+}
+
+.kanban-new-board-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--kanban-text-secondary);
+  background: none;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: var(--kanban-border-radius);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.kanban-new-board-btn:hover {
+  background: #f0f1f4;
+  color: var(--kanban-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   V12: New Board Modal
+   -------------------------------------------------------------------------- */
+
+.kanban-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9500;
+}
+
+.kanban-modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.kanban-modal-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--kanban-card-bg, #fff);
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  padding: 24px;
+  min-width: 360px;
+  max-width: 480px;
+  width: 90%;
+}
+
+.kanban-modal-content h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--kanban-text-primary);
+}
+
+.kanban-modal-form {
+  margin-bottom: 16px;
+}
+
+.kanban-modal-form label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kanban-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+.kanban-modal-form input[type="text"] {
+  width: 100%;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--kanban-border-color);
+  border-radius: var(--kanban-border-radius);
+  background: #fff;
+  color: var(--kanban-text-primary);
+  box-sizing: border-box;
+}
+
+.kanban-modal-form input[type="text"]:focus {
+  outline: none;
+  border-color: #4c9aff;
+  box-shadow: var(--kanban-focus-ring);
+}
+
+.kanban-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* --------------------------------------------------------------------------
+   V12: Custom Fields on Cards
+   -------------------------------------------------------------------------- */
+
+.kanban-card-custom-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.kanban-card-cf {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--kanban-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.kanban-card-cf-bool {
+  font-weight: 600;
+}
+
+.kanban-card-cf-list {
+  background: #e8f0fe;
+  color: #1a73e8;
+  font-weight: 500;
+}
+
+.kanban-card-cf-link {
+  color: var(--kanban-link-color);
+  text-decoration: none;
+  background: rgba(0, 82, 204, 0.06);
+}
+
+.kanban-card-cf-link:hover {
+  text-decoration: underline;
+  background: rgba(0, 82, 204, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   V12: Settings page — hints & danger zone
+   -------------------------------------------------------------------------- */
+
+.kanban-settings-hint {
+  font-size: 11px;
+  color: var(--kanban-text-muted);
+  margin-top: 4px;
+}
+
+.kanban-settings-danger {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--kanban-wip-exceeded-border);
+  border-radius: 4px;
+  background: rgba(220, 53, 69, 0.04);
+}
+
+.kanban-settings-danger legend {
+  color: var(--kanban-wip-exceeded-border);
+}
+
+.kanban-settings-danger .kanban-sidebar-btn {
+  color: #fff;
+  background: var(--kanban-wip-exceeded-border);
+  border-color: var(--kanban-wip-exceeded-border);
+}
+
+.kanban-settings-danger .kanban-sidebar-btn:hover {
+  background: #c82333;
+  border-color: #c82333;
+}
+
+/* --------------------------------------------------------------------------
+   V12: Dark mode — board switcher, modal, custom field cards
+   -------------------------------------------------------------------------- */
+
+@media (prefers-color-scheme: dark) {
+  .kanban-board-switcher { border-right-color: #444c56; }
+  .kanban-board-select { background: #22272e; color: #e6edf3; border-color: #444c56; }
+  .kanban-new-board-btn { color: #8b949e; border-color: #444c56; }
+  .kanban-new-board-btn:hover { background: #373e47; color: #e6edf3; }
+  .kanban-modal-overlay { background: rgba(0, 0, 0, 0.7); }
+  .kanban-modal-content { background: #22272e; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+  .kanban-modal-content h3 { color: #e6edf3; }
+  .kanban-modal-form label { color: #8b949e; }
+  .kanban-modal-form input[type="text"] { background: #2d333b; color: #e6edf3; border-color: #444c56; }
+  .kanban-card-cf { background: rgba(255, 255, 255, 0.06); color: #8b949e; }
+  .kanban-card-cf-list { background: rgba(83, 155, 245, 0.15); color: #8ab4f8; }
+  .kanban-card-cf-link { background: rgba(83, 155, 245, 0.08); color: #539bf5; }
+  .kanban-settings-danger { background: rgba(191, 64, 64, 0.1); border-color: #bf4040; }
+  .kanban-settings-danger legend { color: #bf4040; }
+}
+
+body.theme-dark .kanban-board-switcher,
+body[data-theme="dark"] .kanban-board-switcher { border-right-color: #444c56; }
+
+body.theme-dark .kanban-board-select,
+body[data-theme="dark"] .kanban-board-select { background: #22272e; color: #e6edf3; border-color: #444c56; }
+
+body.theme-dark .kanban-new-board-btn,
+body[data-theme="dark"] .kanban-new-board-btn { color: #8b949e; border-color: #444c56; }
+
+body.theme-dark .kanban-new-board-btn:hover,
+body[data-theme="dark"] .kanban-new-board-btn:hover { background: #373e47; color: #e6edf3; }
+
+body.theme-dark .kanban-modal-content,
+body[data-theme="dark"] .kanban-modal-content { background: #22272e; }
+
+body.theme-dark .kanban-modal-content h3,
+body[data-theme="dark"] .kanban-modal-content h3 { color: #e6edf3; }
+
+body.theme-dark .kanban-modal-form input[type="text"],
+body[data-theme="dark"] .kanban-modal-form input[type="text"] { background: #2d333b; color: #e6edf3; border-color: #444c56; }
+
+body.theme-dark .kanban-card-cf,
+body[data-theme="dark"] .kanban-card-cf { background: rgba(255, 255, 255, 0.06); color: #8b949e; }
+
+body.theme-dark .kanban-card-cf-list,
+body[data-theme="dark"] .kanban-card-cf-list { background: rgba(83, 155, 245, 0.15); color: #8ab4f8; }
+
+body.theme-dark .kanban-card-cf-link,
+body[data-theme="dark"] .kanban-card-cf-link { background: rgba(83, 155, 245, 0.08); color: #539bf5; }
+
+body.theme-dark .kanban-settings-danger,
+body[data-theme="dark"] .kanban-settings-danger { background: rgba(191, 64, 64, 0.1); border-color: #bf4040; }
+
+/* --------------------------------------------------------------------------
    Print
    -------------------------------------------------------------------------- */
 

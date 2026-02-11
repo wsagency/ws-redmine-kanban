@@ -12,6 +12,7 @@ class KanbanBoardsController < ApplicationController
   helper :kanban_boards
 
   def show
+    @all_boards = KanbanBoard.where(project: @project).order(:created_at)
     load_board_data
   end
 
@@ -32,7 +33,12 @@ class KanbanBoardsController < ApplicationController
       }
     end
 
-    render json: { columns: columns_data, swimlane_by: @board.swimlane_setting }
+    render json: {
+      columns: columns_data,
+      swimlane_by: @board.swimlane_setting,
+      board_id: @board.id,
+      board_name: @board.name
+    }
   end
 
   def move_issue
@@ -344,6 +350,9 @@ class KanbanBoardsController < ApplicationController
   def settings
     @columns = @board.kanban_columns.includes(:issue_status)
     @available_statuses = IssueStatus.sorted
+    @project_custom_fields = @project.all_issue_custom_fields
+    @available_versions = @project.shared_versions.open
+    @all_boards = KanbanBoard.where(project: @project).order(:created_at)
   end
 
   def update_settings
@@ -355,6 +364,8 @@ class KanbanBoardsController < ApplicationController
       settings['show_parent_task'] = params[:board][:show_parent_task] == '1'
       settings['board_name'] = params[:board][:board_name] if params[:board][:board_name].present?
       settings['default_sort'] = params[:board][:default_sort] if params[:board][:default_sort].present?
+      settings['default_version_id'] = params[:board][:default_version_id].presence
+      settings['card_custom_fields'] = Array(params[:board][:card_custom_fields]).map(&:to_i).reject(&:zero?)
       @board.settings = settings
       @board.name = params[:board][:board_name] if params[:board][:board_name].present?
     end
@@ -365,10 +376,13 @@ class KanbanBoardsController < ApplicationController
 
     if @board.save
       flash[:notice] = l(:notice_kanban_settings_saved)
-      redirect_to settings_project_kanban_path(@project)
+      redirect_to settings_project_kanban_path(@project, board_id: @board.id)
     else
       @columns = @board.kanban_columns.includes(:issue_status)
       @available_statuses = IssueStatus.sorted
+      @project_custom_fields = @project.all_issue_custom_fields
+      @available_versions = @project.shared_versions.open
+      @all_boards = KanbanBoard.where(project: @project).order(:created_at)
       render action: 'settings'
     end
   end
@@ -383,18 +397,49 @@ class KanbanBoardsController < ApplicationController
 
     if @board.save
       @board.create_default_columns!
-      flash[:notice] = l(:notice_kanban_settings_saved)
-      redirect_to project_kanban_path(@project)
+      if request.xhr?
+        render json: { success: true, board_id: @board.id, name: @board.name }
+      else
+        flash[:notice] = l(:notice_kanban_settings_saved)
+        redirect_to switch_board_project_kanban_path(@project, board_id: @board.id)
+      end
     else
-      flash[:error] = @board.errors.full_messages.join(', ')
-      redirect_to settings_project_kanban_path(@project)
+      if request.xhr?
+        render json: { success: false, error: @board.errors.full_messages.join(', ') }, status: :unprocessable_entity
+      else
+        flash[:error] = @board.errors.full_messages.join(', ')
+        redirect_to settings_project_kanban_path(@project)
+      end
     end
+  end
+
+  def delete_board
+    board = KanbanBoard.where(project: @project).find(params[:board_id])
+
+    if board.is_default && KanbanBoard.where(project: @project).count == 1
+      flash[:error] = l(:error_kanban_cannot_delete_last_board)
+      redirect_to settings_project_kanban_path(@project)
+      return
+    end
+
+    # If deleting the default board, promote another one
+    if board.is_default
+      next_board = KanbanBoard.where(project: @project).where.not(id: board.id).first
+      next_board&.update(is_default: true)
+    end
+
+    board.destroy
+    flash[:notice] = l(:notice_kanban_board_deleted)
+    redirect_to project_kanban_path(@project)
   end
 
   private
 
   def find_board
-    @board = KanbanBoard.find_or_create_default(@project)
+    if params[:board_id].present?
+      @board = KanbanBoard.where(project: @project).find_by(id: params[:board_id])
+    end
+    @board ||= KanbanBoard.find_or_create_default(@project)
   end
 
   def load_board_data
@@ -446,6 +491,23 @@ class KanbanBoardsController < ApplicationController
       spent_hours: issue.spent_hours,
       done_ratio: issue.done_ratio
     }
+
+    # Include selected custom fields for card display
+    cf_ids = @board&.card_custom_field_ids || []
+    if cf_ids.any?
+      json[:custom_fields] = issue.custom_field_values.select { |cfv|
+        cf_ids.include?(cfv.custom_field.id)
+      }.map { |cfv|
+        cf = cfv.custom_field
+        {
+          id: cf.id,
+          name: cf.name,
+          value: cfv.value,
+          field_format: cf.field_format
+        }
+      }
+    end
+
     json
   end
 
