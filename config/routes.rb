@@ -3,10 +3,10 @@
 RedmineApp::Application.routes.draw do
   resources :projects, only: [] do
     resource :kanban, controller: 'kanban_boards', only: [:show] do
-      get 'board_data', on: :member, defaults: { format: 'json' }
+      get 'board_data', on: :member
       patch 'move_issue', on: :member
       post 'quick_create', on: :member
-      get 'issue_detail', on: :member, defaults: { format: 'json' }
+      get 'issue_detail', on: :member
       patch 'update_issue', on: :member
       post 'add_watcher', on: :member
       post 'remove_watcher', on: :member

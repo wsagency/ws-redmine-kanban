@@ -284,7 +284,7 @@
     body.append('position', position);
     body.append(getCsrfParam(), getCsrfToken());
 
-    fetch(this.moveUrl + '?format=json', {
+    fetch(this.moveUrl, {
       method: 'PATCH',
       headers: {
         'X-Requested-With': 'XMLHttpRequest',
@@ -361,7 +361,7 @@
     body.append('status_id', statusId);
     body.append(getCsrfParam(), getCsrfToken());
 
-    fetch(this.quickCreateUrl + '?format=json', {
+    fetch(this.quickCreateUrl, {
       method: 'POST',
       headers: {
         'X-Requested-With': 'XMLHttpRequest',

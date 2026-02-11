@@ -197,7 +197,7 @@
 
   KanbanSidebar.prototype.loadIssueDetail = function (issueId) {
     var self = this;
-    var url = this.issueDetailUrl + '?issue_id=' + encodeURIComponent(issueId) + '&format=json';
+    var url = this.issueDetailUrl + '?issue_id=' + encodeURIComponent(issueId);
 
     kanbanFetch(url, { method: 'GET' })
       .then(function (resp) {
@@ -886,7 +886,7 @@
 
       logBtn.disabled = true;
 
-      kanbanFetch(self.updateIssueUrl + '?format=json', { method: 'PATCH', body: body })
+      kanbanFetch(self.updateIssueUrl, { method: 'PATCH', body: body })
         .then(function (resp) { return resp.json(); })
         .then(function (data) {
           logBtn.disabled = false;
@@ -924,7 +924,7 @@
           body.append('user_id', userId);
           body.append(getCsrfParam(), getCsrfToken());
 
-          kanbanFetch(self.removeWatcherUrl + '?format=json', { method: 'POST', body: body })
+          kanbanFetch(self.removeWatcherUrl, { method: 'POST', body: body })
             .then(function (r) { return r.json(); })
             .then(function (data) {
               if (data.success) self.loadIssueDetail(issue.id);
@@ -944,7 +944,7 @@
         body.append('user_id', userId);
         body.append(getCsrfParam(), getCsrfToken());
 
-        kanbanFetch(self.addWatcherUrl + '?format=json', { method: 'POST', body: body })
+        kanbanFetch(self.addWatcherUrl, { method: 'POST', body: body })
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (data.success) self.loadIssueDetail(issue.id);
@@ -963,7 +963,7 @@
     body.append(field, value);
     body.append(getCsrfParam(), getCsrfToken());
 
-    kanbanFetch(this.updateIssueUrl + '?format=json', { method: 'PATCH', body: body })
+    kanbanFetch(this.updateIssueUrl, { method: 'PATCH', body: body })
       .then(function (resp) { return resp.json(); })
       .then(function (data) {
         if (data.success) {
@@ -986,7 +986,7 @@
     body.append('custom_field_values[' + cfId + ']', value);
     body.append(getCsrfParam(), getCsrfToken());
 
-    kanbanFetch(this.updateIssueUrl + '?format=json', { method: 'PATCH', body: body })
+    kanbanFetch(this.updateIssueUrl, { method: 'PATCH', body: body })
       .then(function (resp) { return resp.json(); })
       .then(function (data) {
         if (data.success) {
