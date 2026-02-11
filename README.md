@@ -1,4 +1,4 @@
-# Redmine Agile Kanban Plugin
+# WS Redmine Kanban Plugin
 
 A modern, Jira-inspired Agile/Kanban board plugin for Redmine. Provides visual project management with drag-and-drop Kanban boards, swimlanes, WIP limits, and agile workflows — bringing the best of Jira's UX to Redmine.
 
@@ -174,4 +174,4 @@ bundle exec rails server
 
 ## License
 
-GPL-2.0 (same as Redmine)
+MIT — see [LICENSE](LICENSE)
