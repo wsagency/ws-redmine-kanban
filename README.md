@@ -2,6 +2,14 @@
 
 A modern, Jira-inspired Agile/Kanban board plugin for Redmine. Provides visual project management with drag-and-drop Kanban boards, swimlanes, WIP limits, and agile workflows — bringing the best of Jira's UX to Redmine.
 
+## Screenshots
+
+### Kanban Board
+![Kanban Board](docs/screenshots/kanban-board.png)
+
+### Board Settings
+![Board Settings](docs/screenshots/board-settings.png)
+
 ## Why
 
 Existing Redmine kanban plugins are outdated, clunky, or paid. This plugin aims to be:
