@@ -3,6 +3,7 @@
 class KanbanBoardsController < ApplicationController
   accept_api_auth :board_data, :issue_detail, :move_issue, :quick_create, :update_issue,
                   :add_watcher, :remove_watcher, :add_relation
+  before_action :restore_session_user_for_api
   before_action :find_project_by_project_id
   before_action :authorize
   before_action :find_board, except: [:create_board]
@@ -388,6 +389,17 @@ class KanbanBoardsController < ApplicationController
   end
 
   private
+
+  # Fix for Redmine 6.1 + Rails 7.2: when accept_api_auth is set,
+  # Redmine treats JSON requests as API calls and ignores session cookies.
+  # This causes 401 basic auth prompts for AJAX requests from the kanban board.
+  # This method restores the session user for API-format requests.
+  def restore_session_user_for_api
+    if api_request? && User.current.anonymous? && session[:user_id]
+      user = User.find_by(id: session[:user_id])
+      User.current = user if user&.active?
+    end
+  end
 
   def find_board
     @board = KanbanBoard.find_or_create_default(@project)
